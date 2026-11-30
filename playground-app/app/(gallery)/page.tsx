@@ -23,7 +23,14 @@ export default function PlaygroundPage() {
             return (
               <tr key={project.href}>
                 <th scope="row">
-                  <a href={external ? project.href : `${BASE_PATH}${project.href}`}>{project.title}</a>
+                  {external ? (
+                    // Sites outside rorygreen.co open in a new tab.
+                    <a href={project.href} target="_blank" rel="noopener">
+                      {project.title}
+                    </a>
+                  ) : (
+                    <a href={`${BASE_PATH}${project.href}`}>{project.title}</a>
+                  )}
                   <span className="link-table-description">{project.description}</span>
                 </th>
                 <td>

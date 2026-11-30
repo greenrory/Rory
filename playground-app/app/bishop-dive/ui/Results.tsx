@@ -128,7 +128,8 @@ export function Results({ run, personalBest, completedRuns, onPlayAgain, onSurfa
       <p className={styles.stats}>
         {completedRuns} {completedRuns === 1 ? 'dive' : 'dives'} finished. Rarity tiers are hand-ranked until real player data
         exists. Made by{' '}
-        <a className={styles.credit} href="https://rorygreen.co/">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a className={styles.credit} href="/">
           Rory Green
         </a>
         . Study smarter with{' '}

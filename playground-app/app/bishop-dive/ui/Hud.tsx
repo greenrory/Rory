@@ -34,7 +34,9 @@ export function TopBar({ sound, onToggleSound, onHelp, onSettings }: TopBarProps
       <a className={styles.backLink} href="/playground/">
         ← Playground
       </a>
-      <a className={styles.madeBy} href="https://rorygreen.co/">
+      {/* The homepage sits outside this Next app, so a plain link is correct. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a className={styles.madeBy} href="/">
         Made by <b>Rory Green</b>
       </a>
       <div className={styles.topbarRight}>
