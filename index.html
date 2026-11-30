@@ -9,236 +9,7 @@
   <meta property="og:url" content="https://rorygreen.co/">
   <meta property="og:title" content="Rory Green">
   <meta property="og:description" content="Rory Green — founder of AquaEdge.">
-  <style>
-    :root {
-      --black: #000;
-      --white: #fff;
-      --muted: #444;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html {
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
-      background: var(--white);
-      color: var(--black);
-      font-family: Georgia, 'Times New Roman', Times, serif;
-      font-size: 17px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding:
-        max(64px, env(safe-area-inset-top))
-        max(28px, env(safe-area-inset-right))
-        max(64px, env(safe-area-inset-bottom))
-        max(28px, env(safe-area-inset-left));
-    }
-
-    .container {
-      width: 100%;
-      max-width: 600px;
-      margin: auto 0;
-    }
-
-    .name-row {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .phil-sketch {
-      flex: 0 0 auto;
-      width: 50px;
-      height: auto;
-    }
-
-    h1 {
-      font-size: 30px;
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.3px;
-      margin-bottom: 22px;
-    }
-
-    .name-row h1 {
-      margin-bottom: 0;
-    }
-
-    .pitch {
-      font-size: 17px;
-      line-height: 1.65;
-      margin-bottom: 32px;
-    }
-
-    .pitch a {
-      color: var(--black);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    /* ---- Dashboard-style cards ---- */
-
-    .cards {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 56px;
-    }
-
-    .card {
-      position: relative;
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      min-height: 44px;
-      padding: 16px 18px;
-      border: 1.5px solid var(--black);
-      border-radius: 14px;
-      background: var(--white);
-      color: var(--black);
-      text-decoration: none;
-    }
-
-    .card:focus-visible {
-      outline: 2px solid var(--black);
-      outline-offset: 3px;
-    }
-
-    .card-icon {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border: 1.5px solid var(--black);
-      border-radius: 11px;
-    }
-
-    .card-icon svg {
-      width: 22px;
-      height: 22px;
-      stroke: var(--black);
-      stroke-width: 1.6;
-      fill: none;
-    }
-
-    .card-icon img {
-      width: 22px;
-      height: 22px;
-      object-fit: contain;
-      filter: brightness(0);
-    }
-
-    .card-text {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .card-sub {
-      font-size: 14px;
-      color: var(--muted);
-      line-height: 1.3;
-    }
-
-    /* ---- Writing ---- */
-
-    .writing h2 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-      margin-bottom: 16px;
-    }
-
-    .empty {
-      color: var(--muted);
-      font-size: 16px;
-    }
-
-    .post {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 4px 18px;
-      padding: 14px 0;
-      border-top: 1px solid var(--black);
-    }
-
-    .post:last-child {
-      border-bottom: 1px solid var(--black);
-    }
-
-    .post-date {
-      flex: 0 0 92px;
-      color: var(--muted);
-      font-size: 14px;
-      font-variant-numeric: tabular-nums lining-nums;
-    }
-
-    .post-body {
-      flex: 1 1 240px;
-    }
-
-    .post-title {
-      color: var(--black);
-      text-decoration: none;
-      font-size: 17px;
-    }
-
-    .post-title:hover {
-      text-decoration: underline;
-    }
-
-    .post-title:focus-visible {
-      outline: 2px solid var(--black);
-      outline-offset: 2px;
-    }
-
-    .post-desc {
-      display: block;
-      color: var(--muted);
-      font-size: 14px;
-      margin-top: 2px;
-    }
-
-    @media (max-width: 560px) {
-      h1 {
-        font-size: 26px;
-      }
-
-      .phil-sketch {
-        width: 42px;
-      }
-
-      .cards {
-        grid-template-columns: 1fr;
-      }
-
-      .post-date {
-        flex-basis: 100%;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <main class="container">
@@ -249,183 +20,61 @@
 
     <p class="pitch">
       Hi, I'm Rory, founder of <a href="https://www.aquaedge.co/" target="_blank" rel="noopener">AquaEdge</a> -
-      the AI tutor (Phil) that talks to students through personalized questioning that makes them think and
+      the interactive tutor (Phil) that talks to students through personalized questioning that makes them think and
       actually understand topics holistically. Anyone can love learning if done so in a way that clicks with them.
     </p>
 
-    <nav class="cards">
-      <a class="card" href="https://www.aquaedge.co/" target="_blank" rel="noopener">
-        <span class="card-icon">
-          <img src="research/AELogo.svg" alt="">
-        </span>
-        <span class="card-text">
-          <span class="card-title">AquaEdge</span>
-          <span class="card-sub">Phil, the AI tutor</span>
-        </span>
-      </a>
-
-      <a class="card" href="research/understanding-understanding/">
-        <span class="card-icon">
-          <svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 10v5c0 1 2.2 2.5 5 2.5s5-1.5 5-2.5v-5"/></svg>
-        </span>
-        <span class="card-text">
-          <span class="card-title">View Research</span>
-          <span class="card-sub">Modeling Understanding</span>
-        </span>
-      </a>
-
-      <a class="card" href="mailto:rory@aquaedge.co">
-        <span class="card-icon">
-          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-        </span>
-        <span class="card-text">
-          <span class="card-title">Email</span>
-          <span class="card-sub">Get in touch</span>
-        </span>
-      </a>
-
-      <a class="card" href="https://www.linkedin.com/in/greenrory/" target="_blank" rel="noopener">
-        <span class="card-icon">
-          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7M7 7v0M11 17v-4a2 2 0 0 1 4 0v4"/></svg>
-        </span>
-        <span class="card-text">
-          <span class="card-title">LinkedIn</span>
-          <span class="card-sub">Connect with me</span>
-        </span>
-      </a>
+    <nav aria-label="Site links">
+      <table class="link-table" aria-label="Destinations">
+        <thead>
+          <tr><th scope="col">Link</th><th scope="col">Details</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="https://www.aquaedge.co/" target="_blank" rel="noopener">AquaEdge</a></th>
+            <td>
+              Phil, the interactive tutor
+              <span class="link-table-icon" aria-hidden="true"><img src="research/AELogo.svg" alt=""></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><a id="writing" href="writing/">Writing</a></th>
+            <td>Essays <span class="link-table-icon" aria-hidden="true">¶</span></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="research/understanding-understanding/">View Research</a></th>
+            <td>
+              Modeling Understanding
+              <span class="link-table-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 10v5c0 1 2.2 2.5 5 2.5s5-1.5 5-2.5v-5"/></svg>
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="mailto:rory@aquaedge.co">Email</a></th>
+            <td>
+              Get in touch
+              <span class="link-table-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://www.linkedin.com/in/greenrory/" target="_blank" rel="noopener">LinkedIn</a></th>
+            <td>
+              Connect with me
+              <span class="link-table-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7M7 7v0M11 17v-4a2 2 0 0 1 4 0v4"/></svg>
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="playground/">Playground</a></th>
+            <td>Side projects <span class="link-table-icon" aria-hidden="true">✳</span></td>
+          </tr>
+        </tbody>
+      </table>
     </nav>
-
-    <section class="writing" id="writing">
-      <h2>Writing</h2>
-
-      <!--
-        ADD A NEW ESSAY:
-        1. Duplicate the "essays/_template" folder and rename it to your slug
-           (lowercase, spaces -> hyphens, no punctuation). See the instructions
-           inside that file.
-        2. Copy ONE .post block below, change the date, the title text, and the
-           href to "essays/<your-slug>/". The post-desc line is optional.
-
-        <div class="post">
-          <span class="post-date">MM.DD.YY</span>
-          <div class="post-body">
-            <a class="post-title" href="essays/your-slug/">Essay title here.</a>
-            <span class="post-desc">Optional one-line description.</span>
-          </div>
-        </div>
-      -->
-      <div class="post">
-        <span class="post-date">11.01.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/15-more-minutes/">15 More Minutes.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">08.04.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/the-middle-things/">The Middle Things.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">07.30.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/the-monkey-on-the-garbage-truck/">The Monkey on the Garbage Truck.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">07.16.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/the-break-that-breaks-your-day/">The Break That Breaks Your Day.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">07.02.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/learning-with-a-why/">Learning With a Why.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.28.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/infinite-doors/">Infinite Doors.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.27.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/why-we-memorize/">Why We Memorize.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.26.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/discomfort-is-inevitable/">Discomfort Is Inevitable.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.25.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/nothing-to-look-back-on/">Nothing To Look Back On.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.23.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/at-a-loss-for-words/">At a Loss for Words.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.22.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/understand-it-first/">Understand It First.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.21.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/sticking-to-your-own-path/">Sticking To Your Own Path.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.20.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/precision-is-its-own-thrill/">Precision Is Its Own Thrill.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.19.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/how-to-be-a-beginner/">How To Be a Beginner.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.18.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/the-way-we-avoid-accountability/">The Way We Avoid Accountability.</a>
-        </div>
-      </div>
-
-      <div class="post">
-        <span class="post-date">06.17.26</span>
-        <div class="post-body">
-          <a class="post-title" href="essays/why-people-are-afraid-of-learning/">Why People Are Afraid of Learning.</a>
-        </div>
-      </div>
-    </section>
   </main>
 </body>
 </html>

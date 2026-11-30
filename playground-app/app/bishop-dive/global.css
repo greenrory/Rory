@@ -1,0 +1,7 @@
+/* Page-level defaults for Bishop Dive only. Everything else lives in the CSS module. */
+html,
+body {
+  margin: 0;
+  background: #0b0d0c;
+  overscroll-behavior: none;
+}

@@ -1,0 +1,7 @@
+/_site/
+/playground/
+/playground-app/.next/
+/playground-app/next-env.d.ts
+/playground-app/node_modules/
+/playground-app/out/
+/playground-app/*.tsbuildinfo
