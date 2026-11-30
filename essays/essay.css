@@ -1,0 +1,43 @@
+.essay-date {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums lining-nums;
+  margin-bottom: 28px;
+}
+
+.essay-body p {
+  font-size: 17px;
+  line-height: 1.7;
+  margin-bottom: 1.1em;
+}
+
+.essay-body em {
+  font-style: italic;
+}
+
+.essay-body h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  margin-top: 1.8em;
+  margin-bottom: 0.75em;
+}
+
+.essay-body h2:first-child {
+  margin-top: 0;
+}
+
+.essay-body .note {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--muted);
+  padding-left: 1.6em;
+  text-indent: -1.6em;
+}
+
+.essay-body a {
+  color: var(--black);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { access, cp, mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -6,7 +6,14 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const destination = join(root, '_site');
 const playgroundExport = join(root, 'playground-app', 'out');
 const localPlayground = join(root, 'playground');
-const staticEntries = ['CNAME', 'index.html', 'site.css', 'styles.css', 'yt.html', 'intentional-yt', 'essays', 'research', 'writing'];
+const staticEntries = [
+  'CNAME', 'index.html', 'site-base.css', 'site.css', 'article.css',
+  'writing', 'essays', 'research', 'yt.html', 'styles.css', 'intentional-yt',
+];
+
+// Catch missing build inputs before replacing either generated directory.
+await access(join(playgroundExport, 'index.html'));
+await Promise.all(staticEntries.map((entry) => access(join(root, entry))));
 
 // Live Server serves the repository root, so materialize the public route there too.
 await rm(localPlayground, { recursive: true, force: true });

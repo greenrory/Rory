@@ -1,0 +1,39 @@
+:root {
+  --black: #000;
+  --white: #fff;
+  --muted: #444;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--white);
+  color: var(--black);
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(64px, env(safe-area-inset-top))
+    max(28px, env(safe-area-inset-right))
+    max(64px, env(safe-area-inset-bottom))
+    max(28px, env(safe-area-inset-left));
+}
+
+.container {
+  width: 100%;
+  max-width: 600px;
+}

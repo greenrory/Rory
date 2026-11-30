@@ -39,6 +39,7 @@ Rarity is an editorial ranking until real player data exists.
 - `assets/be-logo.svg`: the official Bishop England High School logo, downloaded unchanged
   (311 x 97) from behs.com on 2026-11-30:
   https://resources.finalsite.net/images/v1764422630/behscom/j3nfn8qp4osagzndf5le/logo.svg
-- `fonts/`: VT323 and Silkscreen, both under the SIL Open Font License.
+- `fonts/`: VT323 and Silkscreen. Their SIL Open Font License notices ship with the
+  export from [`public/bishop-dive/licenses/`](../../public/bishop-dive/licenses/).
 - The Bishop sprite, scenery, school silhouette and icon are original pixel art in
   `ui/sprites.ts`, `ui/world.ts` and `icon.svg`.

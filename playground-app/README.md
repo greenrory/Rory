@@ -7,6 +7,4 @@ Run `npm ci` from `playground-app/` after cloning. Run `npm run build` there to 
 
 Bishop Dive, the Bishop England trivia game, lives in `app/bishop-dive/`. See its README for how it works and how to add prompts.
 
-The build also assembles the full site in `../_site/` for publishing.
-
-The Pages workflow publishes `_site` on pushes to `main`. In the repository's **Settings → Pages**, set **Source** to **GitHub Actions** to enable it. Keep `rorygreen.co` as the custom domain.
+The build also assembles the full site in `../_site/`. See the [site README](../README.md) for whole-site validation and publishing.
