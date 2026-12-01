@@ -7,4 +7,6 @@ Run `npm ci` from `playground-app/` after cloning. Run `npm run build` there to 
 
 Bishop Dive, the Bishop England trivia game, lives in `app/bishop-dive/`. See its README for how it works and how to add prompts.
 
+BREAKLINE, the 3D surfing game, lives in `app/breakline/`. See its README for controls, the wave and riding model, and where the tuning values are.
+
 The build also assembles the full site in `../_site/`. See the [site README](../README.md) for whole-site validation and publishing.

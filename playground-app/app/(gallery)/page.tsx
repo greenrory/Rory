@@ -10,16 +10,16 @@ export default function PlaygroundPage() {
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a className="back" href="/">← Rory Green</a>
       <h1>Playground</h1>
-      <table className="link-table link-table-projects" aria-label="Projects">
-        <thead>
-          <tr><th scope="col">Project</th><th scope="col">Role</th></tr>
+      <table className="link-table link-table-projects" role="table" aria-label="Projects">
+        <thead role="rowgroup">
+          <tr role="row"><th scope="col" role="columnheader">Project</th><th scope="col" role="columnheader">Role</th></tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {projects.map((project) => {
             const external = project.href.startsWith('https://');
             return (
-              <tr key={project.href}>
-                <th scope="row">
+              <tr key={project.href} role="row">
+                <th scope="row" role="rowheader">
                   {external ? (
                     // Sites outside rorygreen.co open in a new tab.
                     <a href={project.href} target="_blank" rel="noopener">
@@ -30,7 +30,7 @@ export default function PlaygroundPage() {
                   )}
                   <span className="link-table-description">{project.description}</span>
                 </th>
-                <td>
+                <td role="cell">
                   {project.role}
                   {project.symbol && <span className="link-table-icon" aria-hidden="true">{project.symbol}</span>}
                 </td>

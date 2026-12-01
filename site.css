@@ -84,10 +84,18 @@ h1 {
   text-underline-offset: 2px;
 }
 
+/*
+ * Link tables are laid out with grid rows rather than table rows. Each link's ::after stretches
+ * over its whole row as the click target, and that needs the row to be the positioning
+ * container. Some browsers and in-app webviews ignore position: relative on <tr>, so the
+ * overlays escaped to the page and the last link swallowed every click. A grid row is always a
+ * positioning container. The markup keeps explicit table roles for assistive technology.
+ */
 .link-table {
   --table-rule: #ccc;
+  --link-table-first: 40%;
+  display: block;
   width: 100%;
-  table-layout: fixed;
   border: 1px solid var(--table-rule);
   border-radius: 11px;
   border-spacing: 0;
@@ -97,9 +105,25 @@ h1 {
   text-align: left;
 }
 
+.link-table-projects {
+  --link-table-first: 63%;
+}
+
+.link-table :is(thead, tbody) {
+  display: block;
+}
+
+.link-table tr {
+  display: grid;
+  grid-template-columns: var(--link-table-first) minmax(0, 1fr);
+}
+
 .link-table :is(th, td) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
   padding: 11px 16px;
-  vertical-align: middle;
   overflow-wrap: anywhere;
 }
 
@@ -108,14 +132,6 @@ h1 {
   color: var(--muted);
   font-size: 14px;
   font-weight: 400;
-}
-
-.link-table thead th:first-child {
-  width: 40%;
-}
-
-.link-table-projects thead th:first-child {
-  width: 63%;
 }
 
 .link-table tbody tr {
@@ -225,16 +241,16 @@ h1 {
 
 @media (max-width: 560px) {
   .link-table {
-    table-layout: auto;
+    --link-table-first: 43%;
+  }
+
+  .link-table-projects {
+    --link-table-first: 63%;
   }
 
   .link-table :is(th, td) {
     padding-inline: 10px;
     overflow-wrap: normal;
-  }
-
-  .link-table thead th:first-child {
-    width: auto;
   }
 
   .link-table tbody td {

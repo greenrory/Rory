@@ -28,4 +28,11 @@ export const projects: readonly Project[] = [
     symbol: '♝',
     href: '/bishop-dive/',
   },
+  {
+    title: 'BREAKLINE',
+    description: 'A 90-second 3D surfing game: carve, launch, land clean and bank the combo.',
+    role: 'Creator',
+    symbol: '≈',
+    href: '/breakline/',
+  },
 ];
