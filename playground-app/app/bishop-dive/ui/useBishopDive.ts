@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { BANK_IDS, getPrompt } from '../content';
+import { BANK, getPrompt } from '../content';
 import { ROUNDS_PER_RUN, advance, createRun, submit as submitAnswer, sync, type SubmitFeedback } from '../game/engine';
 import { drawPrompts } from '../game/selection';
 import {
@@ -135,7 +135,7 @@ export function useBishopDive(): GameApi {
   const start = useCallback(() => {
     const time = Date.now();
     commit((current) => {
-      const { ids, history } = drawPrompts(BANK_IDS, current.history, ROUNDS_PER_RUN);
+      const { ids, history } = drawPrompts(BANK, current.history, ROUNDS_PER_RUN);
       return { ...current, history, activeRun: createRun(ids, time, newRunId()) };
     });
     setNow(time);

@@ -5,6 +5,11 @@ each. Only valid answers go through: anything not on the list is turned away and
 guessing until the clock runs out. Rarer answers score more, and every point sinks the
 Bishop 10 metres (700 points, 7,000 m is a perfect dive). Play is unlimited and free.
 
+Each browser rotates through the full bank before reshuffling. Dives mix topics and
+answer styles, start with an open-ended prompt when possible, and keep recently
+played prompts out of the next dive when the bank allows. Source links are available
+after each round.
+
 Live at `/playground/bishop-dive/`. From `playground-app/`:
 
 - `npm run dev`, then open http://localhost:3000/playground/bishop-dive/

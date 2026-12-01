@@ -21,6 +21,33 @@ export const SRC = {
   staff: source('BEHS · Faculty & Staff Directory', 'https://www.behs.com/our-story/staff-directory'),
   about: source('BEHS · About BE (Our History)', 'https://www.behs.com/our-story'),
   numbers: source('BEHS · BE by the Numbers', 'https://www.behs.com/our-story/be-by-the-numbers'),
+  directions: source('BEHS · Contact & Directions', 'https://www.behs.com/our-story/contact'),
+  counseling: source('BEHS · School & College Counseling', 'https://www.behs.com/school-life/counseling'),
+  scholarships: source('BEHS · Scholarships & Awards', 'https://www.behs.com/giving/give-tuition-assistance'),
+  alumniEvents: source('BEHS · Alumni Events', 'https://www.behs.com/alumni/alumni-events'),
+  parentConnection: source('BEHS · Parent Connection', 'https://www.behs.com/our-story/parent-connection'),
+  bricks: source('BEHS · Commemorative Bricks', 'https://www.behs.com/giving/commemorative-bricks'),
+  dioceseHistory: source('Diocese of Charleston · Our History', 'https://charlestondiocese.org/about/our-history/'),
+  swimHallOfFame: source(
+    'BEHS · Rose Van Metre Hall of Fame',
+    'https://www.behs.com/default-board-post-page/~board/be-news/post/di-swim-coach-rose-van-metre-inducted-into-coaches-hall-of-fame',
+  ),
+  centennial: source(
+    'Diocese of Charleston Archives · BEHS Centennial',
+    'https://dioceseofcharleston.omeka.net/exhibits/show/bishop_england_high_school',
+  ),
+  founders: source(
+    'Diocese of Charleston Archives · BE Founders',
+    'https://dioceseofcharleston.omeka.net/exhibits/show/bishop_england_high_school/founders',
+  ),
+  timeCapsule: source(
+    'Diocese of Charleston Archives · BE Time Capsule',
+    'https://dioceseofcharleston.omeka.net/exhibits/show/bishop_england_high_school/history/time_capsule',
+  ),
+  historicBuildings: source(
+    'Diocese of Charleston Archives · BE Buildings',
+    'https://dioceseofcharleston.omeka.net/exhibits/show/bishop_england_high_school/history/buildings',
+  ),
   nhs: source(
     'BEHS · National Honor Society, Father O’Brien Chapter',
     'https://www.behs.com/school-life/welcome-from-academic-dean/national-honor-society',

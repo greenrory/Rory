@@ -2,6 +2,7 @@ import type { PromptDef } from '../game/types.ts';
 import { academicPrompts } from './prompts/academics.ts';
 import { artsPrompts } from './prompts/arts.ts';
 import { athleticsPrompts } from './prompts/athletics.ts';
+import { campusPrompts } from './prompts/campus.ts';
 import { clubPrompts } from './prompts/clubs.ts';
 import { faithPrompts } from './prompts/faith.ts';
 import { historyPrompts } from './prompts/history.ts';
@@ -17,6 +18,7 @@ export const BANK: readonly PromptDef[] = [
   ...peoplePrompts,
   ...athleticsPrompts,
   ...historyPrompts,
+  ...campusPrompts,
   ...faithPrompts,
   ...academicPrompts,
   ...artsPrompts,

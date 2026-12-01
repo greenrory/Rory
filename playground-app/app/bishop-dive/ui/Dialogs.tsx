@@ -91,8 +91,8 @@ export function HowToPlay({ open, onClose }: { open: boolean; onClose: () => voi
         sport with both a boys and a girls team, needs more detail.
       </p>
       <p>
-        Play as often as you like. Prompts you’ve seen least recently come up first, and the bank reshuffles once you’ve
-        seen them all. Every answer comes from Bishop England’s public websites.
+        Each dive mixes topics. This browser works through all {BANK.length} prompts before reshuffling, and a prompt
+        only appears once per dive. You can look up the sources after each round.
       </p>
     </Modal>
   );

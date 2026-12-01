@@ -1,0 +1,77 @@
+import type { PromptDef } from '../../game/types.ts';
+import { SRC, a } from '../helpers.ts';
+
+export const campusPrompts: PromptDef[] = [
+  {
+    id: 'campus-island',
+    category: 'Campus',
+    prompt: 'Which Charleston island is home to BE’s current campus?',
+    restrictions: 'Give the island’s name.',
+    explanation: 'BE relocated from downtown Charleston to Seven Farms Drive on Daniel Island in 1998.',
+    answers: [a(100, 'Daniel Island', ['DI', 'Daniels Island'])],
+    sources: [SRC.about, SRC.historicBuildings],
+  },
+  {
+    id: 'campus-acres',
+    category: 'Campus',
+    prompt: 'How many acres were donated for BE’s Daniel Island campus?',
+    restrictions: 'Give the size of the original land donation.',
+    explanation: 'The Daniel Island Development Company donated 40 acres for the new school.',
+    answers: [a(100, '40 acres', ['40', 'Forty acres', 'Forty'])],
+    sources: [SRC.about],
+  },
+  {
+    id: 'campus-arts-seats',
+    category: 'Campus',
+    prompt: 'About how many seats are in BE’s performing arts center?',
+    restrictions: 'Use the capacity given on BE’s Fine Arts page.',
+    explanation: 'BE dedicated its 500-seat Bishop Thompson Center for the Performing Arts in 2001.',
+    answers: [a(100, '500 seats', ['500', 'Five hundred', 'Five hundred seats', 'About 500', 'Around 500'])],
+    sources: [SRC.fineArts],
+  },
+  {
+    id: 'campus-directions',
+    category: 'Campus',
+    prompt: 'Name an area BE’s directions page gives a route from.',
+    restrictions: 'Use one of the three starting areas listed on Contact & Directions.',
+    explanation: 'The routes from Mount Pleasant, Summerville and West Ashley all use the Daniel Island exit.',
+    answers: [
+      a(30, 'Mount Pleasant', ['Mt Pleasant', 'Mt P', 'Mount P']),
+      a(60, 'West Ashley', ['WA']),
+      a(100, 'Summerville'),
+    ],
+    sources: [SRC.directions],
+  },
+  {
+    id: 'campus-commemorative-bricks',
+    category: 'Campus',
+    prompt: 'What can families dedicate on BE’s campus to honor someone and support tuition assistance?',
+    restrictions: 'Give the item offered by BE’s dedication program.',
+    explanation: 'BE’s commemorative brick program lets people dedicate a permanent fixture on campus while supporting tuition assistance.',
+    answers: [a(100, 'Commemorative Brick', ['Brick', 'Bricks', 'Commemorative Bricks', 'Engraved Brick', 'Dedication Brick'])],
+    sources: [SRC.bricks],
+  },
+  {
+    id: 'campus-chapel-title',
+    category: 'Campus',
+    prompt: 'What is the name of the chapel at the heart of BE?',
+    restrictions: 'Give the chapel’s full title or its initials.',
+    explanation: 'Our Lady of Mercy Chapel hosts morning prayer, chapel Mass and Thursday Adoration.',
+    answers: [a(100, 'Our Lady of Mercy Chapel', ['Our Lady of Mercy', 'OLM Chapel', 'OLM'])],
+    sources: [SRC.holiness, SRC.sacraments],
+  },
+  {
+    id: 'campus-historical-rooms',
+    category: 'Campus',
+    prompt: 'Name a type of space BE added to its downtown campus in the 1947–48 expansion.',
+    restrictions: 'A room or facility named for the east or west wing in the school history.',
+    explanation: 'The west wing added an auditorium, science lab and offices. The east wing housed the Father O’Brien Gymnasium.',
+    answers: [
+      a(30, 'Gymnasium', ['Gym', 'O’Brien Gym', 'O’Brien Gymnasium', 'Father O’Brien Gymnasium']),
+      a(60, 'Auditorium', ['Theatre', 'Theater']),
+      a(85, 'Science Laboratory', ['Lab', 'Science Lab', 'Laboratory']),
+      a(100, 'Offices', ['Office', 'School Offices']),
+    ],
+    sources: [SRC.about],
+  },
+];

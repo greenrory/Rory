@@ -1,6 +1,7 @@
 'use client';
 
 import logo from '../assets/be-logo.svg';
+import { BANK } from '../content';
 import styles from './bishop-dive.module.css';
 
 interface LandingProps {
@@ -50,7 +51,7 @@ export function Landing({ ready, personalBest, completedRuns, storageAvailable, 
         <p className={styles.stats}>
           {completedRuns > 0
             ? `Best ${personalBest} of 700 · ${completedRuns} ${completedRuns === 1 ? 'dive' : 'dives'} finished · unlimited replays`
-            : 'Unlimited free dives, seven prompts each.'}
+            : `${BANK.length} prompts · unlimited free dives`}
         </p>
       </div>
     </section>

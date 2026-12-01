@@ -1003,6 +1003,27 @@
   flex: 1;
 }
 
+.revealSources {
+  color: var(--mist);
+  font-size: 18px;
+}
+
+.revealSources summary {
+  width: fit-content;
+  padding-block: 4px;
+  cursor: pointer;
+}
+
+.revealSources ul {
+  margin: 4px 0 0;
+  padding-inline-start: 24px;
+}
+
+.revealSources a {
+  color: var(--white);
+  text-underline-offset: 3px;
+}
+
 /* ---- Results --------------------------------------------------------------------- */
 
 .results {

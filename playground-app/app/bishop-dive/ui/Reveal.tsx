@@ -50,7 +50,7 @@ export function Reveal({ result, prompt, round, onNext }: RevealProps) {
 
       <p className={styles.answerLine}>
         {result.outcome === 'timeout' ? (
-          <span className={styles.muted}>Time ran out before a valid answer.</span>
+          <span className={styles.muted}>Time ran out.</span>
         ) : result.input.trim() === '' ? (
           <span className={styles.muted}>You sent a blank answer.</span>
         ) : (
@@ -64,6 +64,12 @@ export function Reveal({ result, prompt, round, onNext }: RevealProps) {
                 {result.via === 'typo' && <span className={styles.muted}> (spelling confirmed)</span>}
               </>
             )}
+          </>
+        )}
+        {!result.canonical && (
+          <>
+            <span className={styles.muted}>{prompt.answers.length === 1 ? ' Answer ' : ' One answer '}</span>
+            <strong>{prompt.answers[0].canonical}</strong>
           </>
         )}
       </p>
@@ -98,6 +104,18 @@ export function Reveal({ result, prompt, round, onNext }: RevealProps) {
           {last ? 'See results' : 'Keep diving ▼'}
         </button>
       </div>
+      <details className={styles.revealSources}>
+        <summary>Sources</summary>
+        <ul>
+          {prompt.sources.map((source) => (
+            <li key={source.url}>
+              <a href={source.url} target="_blank" rel="noopener noreferrer">
+                {source.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }

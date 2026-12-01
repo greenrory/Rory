@@ -113,7 +113,7 @@ export interface Run {
 }
 
 export interface PromptHistory {
-  /** Prompt IDs left in the current shuffled cycle, in draw order. */
+  /** Prompt IDs left in the current cycle, in shuffled order. */
   deck: readonly string[];
   /** Serve counter value when each prompt was last drawn. */
   lastSeen: Readonly<Record<string, number>>;
