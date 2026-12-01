@@ -156,8 +156,52 @@ th {
 }
 
 .reflection summary:focus-visible {
+  background-color: var(--interaction-hover);
   outline: 2px solid var(--black);
   outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .reflection summary:hover {
+    background-color: var(--interaction-hover);
+  }
+}
+
+.reflection summary:active {
+  background-color: var(--interaction-press);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reflection summary {
+    transition: background-color var(--interaction-duration) var(--interaction-ease);
+  }
+
+  @supports selector(details::details-content) {
+    .reflection::details-content {
+      opacity: 0;
+      overflow: clip;
+      transition:
+        block-size 240ms ease-in-out,
+        opacity var(--interaction-duration) var(--interaction-ease),
+        content-visibility 240ms allow-discrete;
+    }
+
+    .reflection[open]::details-content {
+      opacity: 1;
+    }
+
+    @supports (interpolate-size: allow-keywords) {
+      .reflection::details-content {
+        interpolate-size: allow-keywords;
+        contain: layout;
+        block-size: 0;
+      }
+
+      .reflection[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
 }
 
 .reflection-body {

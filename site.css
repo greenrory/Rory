@@ -91,6 +91,7 @@ h1 {
   border: 1px solid var(--table-rule);
   border-radius: 11px;
   border-spacing: 0;
+  overflow: hidden;
   font-size: 16px;
   line-height: 1.5;
   text-align: left;
@@ -119,6 +120,20 @@ h1 {
 
 .link-table tbody tr {
   position: relative;
+}
+
+.link-table tbody tr:focus-within {
+  background-color: var(--interaction-hover);
+}
+
+@media (hover: hover) {
+  .link-table tbody tr:hover {
+    background-color: var(--interaction-hover);
+  }
+}
+
+.link-table tbody tr:active {
+  background-color: var(--interaction-press);
 }
 
 .link-table tbody :is(th, td) {
@@ -194,6 +209,20 @@ h1 {
   stroke-width: 1.6;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .link-table tbody tr {
+    transition: background-color var(--interaction-duration) var(--interaction-ease);
+  }
+
+  .link-table-icon {
+    transition: transform var(--interaction-duration) var(--interaction-ease);
+  }
+
+  .link-table tbody tr:active .link-table-icon {
+    transform: translateY(-50%) scale(.94);
+  }
+}
+
 @media (max-width: 560px) {
   .link-table {
     table-layout: auto;
@@ -248,17 +277,38 @@ h1 {
 .post-title {
   flex: 1 1 240px;
   color: var(--black);
-  text-decoration: none;
+  text-decoration: underline solid transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
   font-size: 17px;
 }
 
-.post-title:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .post-title:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 .post-title:focus-visible {
+  text-decoration-color: currentColor;
   outline: 2px solid var(--black);
   outline-offset: 2px;
+}
+
+.post:has(> .post-title:active) {
+  background-color: var(--interaction-press);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .post {
+    transition: background-color var(--interaction-duration) var(--interaction-ease);
+  }
+
+  .post-title {
+    transition:
+      color var(--interaction-duration) var(--interaction-ease),
+      text-decoration-color 200ms ease-in-out;
+  }
 }
 
 @media (max-width: 560px) {

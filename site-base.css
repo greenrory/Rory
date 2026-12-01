@@ -2,6 +2,10 @@
   --black: #000;
   --white: #fff;
   --muted: #444;
+  --interaction-hover: #f7f7f7;
+  --interaction-press: #ededed;
+  --interaction-duration: 150ms;
+  --interaction-ease: cubic-bezier(.2, .7, .3, 1);
 }
 
 * {
@@ -36,4 +40,37 @@ body {
 .container {
   width: 100%;
   max-width: 600px;
+}
+
+a[href]:active {
+  color: var(--muted);
+}
+
+.back {
+  text-underline-offset: 2px;
+}
+
+a.back:active {
+  color: var(--black);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(a[href]) {
+    transition: color var(--interaction-duration) var(--interaction-ease);
+  }
+
+  .back {
+    transition-property: color, text-underline-offset;
+  }
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 180ms;
+    animation-timing-function: var(--interaction-ease);
+  }
 }
