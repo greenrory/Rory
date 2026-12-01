@@ -7,7 +7,7 @@ const destination = join(root, '_site');
 const playgroundExport = join(root, 'playground-app', 'out');
 const localPlayground = join(root, 'playground');
 const staticEntries = [
-  'CNAME', 'index.html', 'site-base.css', 'site.css', 'article.css',
+  'CNAME', 'index.html', 'site-base.css', 'site.css', 'article.css', 'phil.js',
   'writing', 'essays', 'research', 'yt.html', 'styles.css', 'intentional-yt',
 ];
 

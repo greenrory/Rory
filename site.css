@@ -26,11 +26,44 @@
   margin-bottom: 22px;
 }
 
-.phil-sketch {
+.phil-portrait {
   flex: 0 0 auto;
   width: 50px;
-  height: auto;
 }
+
+.phil-sketch {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.phil-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.phil-limbs {
+  display: none;
+}
+
+.phil-sketch[data-dancing] .phil-limbs {
+  display: inline;
+}
+
+.phil-sketch[data-dancing] .phil-body {
+  clip-path: url(#phil-body-clip);
+}
+
+/* The shoulder and ankle pivots use the original sketch's viewBox coordinates. */
+.phil-limbs use {
+  transform-box: view-box;
+}
+
+.phil-left-arm { transform-origin: 266px 989px; }
+.phil-right-arm { transform-origin: 1867px 965px; }
+.phil-left-foot { transform-origin: 756px 1701px; }
+.phil-right-foot { transform-origin: 1489px 1697px; }
 
 h1 {
   font-size: 30px;
@@ -166,25 +199,18 @@ h1 {
   stroke-width: 1.6;
 }
 
-.playground-heading {
-  margin-bottom: 22px;
-}
+@media (max-width: 560px) {
+  .link-table {
+    table-layout: auto;
+  }
 
-.playground-heading h1 {
-  margin-bottom: 8px;
-}
-
-@media (max-width: 400px) {
   .link-table :is(th, td) {
     padding-inline: 10px;
+    overflow-wrap: normal;
   }
 
   .link-table thead th:first-child {
-    width: 47%;
-  }
-
-  .link-table-projects thead th:first-child {
-    width: 59%;
+    width: auto;
   }
 
   .link-table tbody td {
@@ -245,7 +271,7 @@ h1 {
     font-size: 26px;
   }
 
-  .phil-sketch {
+  .phil-portrait {
     width: 42px;
   }
 

@@ -11,11 +11,46 @@
   <meta property="og:description" content="Rory Green — founder of AquaEdge.">
   <link rel="stylesheet" href="site-base.css">
   <link rel="stylesheet" href="site.css">
+  <script type="module" src="phil.js"></script>
 </head>
 <body>
   <main class="container">
     <div class="name-row">
-      <img class="phil-sketch" src="essays/phil-og.svg" width="50" height="50" alt="Original Phil sketch" title="Original Phil sketch (thank you, Liam!)">
+      <div class="phil-portrait">
+        <svg class="phil-sketch" viewBox="0 0 2048 2048" width="50" height="50" role="img" aria-label="Original Phil sketch">
+          <title>Original Phil sketch (thank you, Liam!)</title>
+          <defs>
+            <g id="phil-linework">
+              <use href="essays/phil-og.svg?layers=1#phil-outline"></use>
+              <use href="essays/phil-og.svg?layers=1#phil-details"></use>
+            </g>
+            <clipPath id="phil-body-clip">
+              <polygon points="0,0 2048,0 2048,945 1918,945 1910,961 1875,1000 1867,1063 1863,1150 2048,1150 2048,1713 0,1713 0,1365 221,1365 221,1087 232,1036 224,985 221,937 0,937"/>
+            </clipPath>
+            <clipPath id="phil-left-arm-clip">
+              <polygon points="0,933 252,933 288,977 272,1012 240,1052 224,1083 213,1351 0,1351"/>
+            </clipPath>
+            <clipPath id="phil-right-arm-clip">
+              <polygon points="1839,929 2048,929 2048,1158 1950,1158 1855,1024 1831,977"/>
+            </clipPath>
+            <clipPath id="phil-left-foot-clip">
+              <polygon points="685,1678 827,1678 859,2048 662,2048"/>
+            </clipPath>
+            <clipPath id="phil-right-foot-clip">
+              <polygon points="1445,1678 1579,1678 1642,1985 1445,1985"/>
+            </clipPath>
+          </defs>
+          <g class="phil-limbs" aria-hidden="true">
+            <use class="phil-left-arm" href="#phil-linework" clip-path="url(#phil-left-arm-clip)"></use>
+            <use class="phil-right-arm" href="#phil-linework" clip-path="url(#phil-right-arm-clip)"></use>
+            <use class="phil-left-foot" href="#phil-linework" clip-path="url(#phil-left-foot-clip)"></use>
+            <use class="phil-right-foot" href="#phil-linework" clip-path="url(#phil-right-foot-clip)"></use>
+          </g>
+          <use class="phil-body" href="#phil-linework"></use>
+          <g class="phil-eye"><use href="essays/phil-og.svg?layers=1#phil-left-eye"></use></g>
+          <g class="phil-eye"><use href="essays/phil-og.svg?layers=1#phil-right-eye"></use></g>
+        </svg>
+      </div>
       <h1>Rory Green</h1>
     </div>
 

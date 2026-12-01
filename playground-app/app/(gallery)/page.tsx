@@ -9,10 +9,7 @@ export default function PlaygroundPage() {
       {/* The homepage is outside this Next app (basePath /playground), so a plain link is correct. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a className="back" href="/">← Rory Green</a>
-      <header className="playground-heading">
-        <h1>Playground</h1>
-        <p>Things I build on the side.</p>
-      </header>
+      <h1>Playground</h1>
       <table className="link-table link-table-projects" aria-label="Projects">
         <thead>
           <tr><th scope="col">Project</th><th scope="col">Role</th></tr>
