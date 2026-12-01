@@ -3,8 +3,9 @@ import { describe, it } from 'node:test';
 import { BANK } from '../content/index.ts';
 import { DRAFTS } from '../content/drafts.ts';
 import { a } from '../content/helpers.ts';
+import { matchAnswer } from '../game/matcher.ts';
 import { validateBank } from '../game/validate.ts';
-import type { PromptDef } from '../game/types.ts';
+import { TIER_POINTS, type PromptDef } from '../game/types.ts';
 
 const sample: PromptDef = {
   id: 'sample',
@@ -12,7 +13,14 @@ const sample: PromptDef = {
   prompt: 'Name a thing.',
   restrictions: 'Anything.',
   explanation: 'Because.',
-  answers: [a(10, 'Key Club'), a(100, 'Moses Club')],
+  answers: [
+    a(10, 'Key Club'), a(10, 'Drama Club'),
+    a(15, 'Book Club'), a(15, 'Spanish Club'),
+    a(30, 'Chess Club'), a(30, 'Photography Club'),
+    a(60, 'Sailing Club'), a(60, 'Pickleball Club'),
+    a(85, 'Archery Club'), a(85, 'Investment Club'),
+    a(100, 'Moses Club'), a(100, 'Anthology Club'),
+  ],
   sources: [{ title: 'BEHS', url: 'https://www.behs.com/', verified: '2026-11-30' }],
 };
 
@@ -37,6 +45,18 @@ describe('question bank', () => {
     for (const prompt of BANK) {
       assert.ok(prompt.sources.length > 0, prompt.id);
       for (const source of prompt.sources) assert.match(source.verified, /^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('accepts every authored answer and alias at its assigned depth', () => {
+    for (const prompt of BANK) {
+      for (const answer of prompt.answers) {
+        for (const text of [answer.canonical, ...answer.aliases]) {
+          const match = matchAnswer(prompt, text);
+          assert.equal(match.kind, 'match', `${prompt.id}: ${text}`);
+          if (match.kind === 'match') assert.equal(match.answer, answer, `${prompt.id}: ${text}`);
+        }
+      }
     }
   });
 });
@@ -70,8 +90,26 @@ describe('validateBank', () => {
     assert.ok(bank(badDate).some((error) => error.includes('verification date')));
   });
 
-  it('requires a 100-point answer so a perfect run is possible', () => {
-    assert.ok(bank({ ...sample, answers: [a(10, 'Key Club')] }).some((error) => error.includes('100-point')));
+  it('requires answers at each of the six scoring tiers', () => {
+    for (const tier of TIER_POINTS) {
+      const answers = sample.answers.filter((answer) => answer.points !== tier);
+      assert.ok(bank({ ...sample, answers }).some((error) => error.includes(`at ${tier} points`)));
+    }
+  });
+
+  it('rejects tiers with only one answer even if it has several aliases', () => {
+    const answers = [
+      ...sample.answers.filter((answer) => answer.points !== 100),
+      a(100, 'Moses Club', ['Moses', 'The Moses Club', 'Moses Therapy Dog Club']),
+    ];
+    assert.ok(bank({ ...sample, answers }).some((error) => error.includes('at 100 points')));
+  });
+
+  it('counts a canonical answer only once toward a tier', () => {
+    const answers = [...sample.answers.slice(0, -1), a(100, 'moses club')];
+    const errors = bank({ ...sample, answers });
+    assert.ok(errors.some((error) => error.includes('Duplicate answer')));
+    assert.ok(errors.some((error) => error.includes('at 100 points')));
   });
 
   it('catches ambiguous terms and misses that are also accepted answers', () => {

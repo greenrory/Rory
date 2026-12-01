@@ -22,19 +22,22 @@ export const SRC = {
   about: source('BEHS · About BE (Our History)', 'https://www.behs.com/our-story'),
   numbers: source('BEHS · BE by the Numbers', 'https://www.behs.com/our-story/be-by-the-numbers'),
   directions: source('BEHS · Contact & Directions', 'https://www.behs.com/our-story/contact'),
-  counseling: source('BEHS · School & College Counseling', 'https://www.behs.com/school-life/counseling'),
-  scholarships: source('BEHS · Scholarships & Awards', 'https://www.behs.com/giving/give-tuition-assistance'),
-  alumniEvents: source('BEHS · Alumni Events', 'https://www.behs.com/alumni/alumni-events'),
-  parentConnection: source('BEHS · Parent Connection', 'https://www.behs.com/our-story/parent-connection'),
-  bricks: source('BEHS · Commemorative Bricks', 'https://www.behs.com/giving/commemorative-bricks'),
-  dioceseHistory: source('Diocese of Charleston · Our History', 'https://charlestondiocese.org/about/our-history/'),
-  swimHallOfFame: source(
-    'BEHS · Rose Van Metre Hall of Fame',
-    'https://www.behs.com/default-board-post-page/~board/be-news/post/di-swim-coach-rose-van-metre-inducted-into-coaches-hall-of-fame',
+  interimHead: source(
+    'BEHS · Bishop England Welcomes Wanda Jaraczewski',
+    'https://www.behs.com/default-board-post-page/~board/be-news/post/bishop-england-high-school-welcomes-wanda-jaraczewski-as-interim-head-of-school',
+  ),
+  awards: source('BEHS · Scholarships & Awards', 'https://www.behs.com/giving/give-tuition-assistance'),
+  charlestonBishops: source(
+    'Diocese of Charleston · The Bishops of Charleston',
+    'https://charlestondiocese.org/wp-content/uploads/2022/05/JFJ_Vespers_Ordination_program_final.pdf#page=9',
   ),
   centennial: source(
     'Diocese of Charleston Archives · BEHS Centennial',
     'https://dioceseofcharleston.omeka.net/exhibits/show/bishop_england_high_school',
+  ),
+  centennialProgram: source(
+    'BEHS Centennial Program · The Daniel Island News',
+    'https://www.thedanielislandnews.com/news/be-turns-benjamin-happy-100th-birthday-bishop-england',
   ),
   founders: source(
     'Diocese of Charleston Archives · BE Founders',
@@ -44,10 +47,6 @@ export const SRC = {
     'Diocese of Charleston Archives · BE Time Capsule',
     'https://dioceseofcharleston.omeka.net/exhibits/show/bishop_england_high_school/history/time_capsule',
   ),
-  historicBuildings: source(
-    'Diocese of Charleston Archives · BE Buildings',
-    'https://dioceseofcharleston.omeka.net/exhibits/show/bishop_england_high_school/history/buildings',
-  ),
   nhs: source(
     'BEHS · National Honor Society, Father O’Brien Chapter',
     'https://www.behs.com/school-life/welcome-from-academic-dean/national-honor-society',
@@ -56,9 +55,9 @@ export const SRC = {
     'BEHS · Academic Overview',
     'https://www.behs.com/school-life/welcome-from-academic-dean/academic-profile',
   ),
-  options: source(
-    'BEHS · Options Program',
-    'https://www.behs.com/school-life/welcome-from-academic-dean/options-program',
+  courses: source(
+    'BEHS · 2026–27 Course Offerings',
+    'https://www.behs.com/fs/resource-manager/view/3dbafe29-6e12-4507-97be-fb08bae8920f',
   ),
   fineArts: source(
     'BEHS · Fine Arts at Bishop England',
@@ -76,18 +75,21 @@ export const SRC = {
     'https://www.behs.com/faith-and-service/sacraments-and-prayer-life',
   ),
   mercy: source('BEHS · Works of Mercy', 'https://www.behs.com/faith-and-service/works-of-mercy'),
+  serviceGuide: source(
+    'BEHS · Service Opportunities Guide',
+    'https://www.behs.com/fs/resource-manager/view/0156de4e-2c55-4af8-9836-4ef7ba2a1c09',
+  ),
   sisters: source(
     'BEHS · Sisters of Charity of Our Lady of Mercy',
     'https://www.behs.com/our-story/sisters-of-charity-of-our-lady-of-mercy',
   ),
   athletics: source('BE Athletics · Home', 'https://www.bishopenglandathletics.com/'),
   championships: source('BE Athletics · Championships', 'https://www.bishopenglandathletics.com/championships'),
+  football: source('BE Athletics · Varsity Football', 'https://www.bishopenglandathletics.com/sport/football/boys/'),
+  girlsVolleyball: source('BE Athletics · Girls Varsity Volleyball', 'https://www.bishopenglandathletics.com/sport/volleyball/girls/?tab=schedule'),
+  boysVolleyball: source('BE Athletics · Boys Varsity Volleyball', 'https://www.bishopenglandathletics.com/sport/volleyball/boys/'),
+  woodlandGame: source('BE Athletics · Bishops Survive Woodland', 'https://www.bishopenglandathletics.com/news/6850'),
   coaches: source('BE Athletics · Staff Directory', 'https://www.bishopenglandathletics.com/directory'),
-  athleticDirector: source('BE Athletics · Athletic Director', 'https://www.bishopenglandathletics.com/athletic-director'),
-  assistantDirectors: source(
-    'BE Athletics · Assistant Athletic Directors',
-    'https://www.bishopenglandathletics.com/assistant-athletic-director',
-  ),
   fallTryouts: source('BE Athletics · Fall Tryouts', 'https://www.bishopenglandathletics.com/fall-tryouts'),
   winterTryouts: source('BE Athletics · Winter Tryouts', 'https://www.bishopenglandathletics.com/winter-tryouts'),
   springTryouts: source('BE Athletics · Spring Tryouts', 'https://www.bishopenglandathletics.com/spring-tryouts'),

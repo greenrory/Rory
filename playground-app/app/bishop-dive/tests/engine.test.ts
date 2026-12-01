@@ -18,7 +18,7 @@ import { recordCompletedRun, DEFAULT_SAVE, loadSave, writeSave, type KeyValueSto
 import type { Run } from '../game/types.ts';
 
 const T0 = 1_800_000_000_000;
-const IDS = ['clubs-any', 'faith-relics', 'academics-ap', 'titles-any', 'history-streets', 'staff-directory', 'mission-values'];
+const IDS = ['clubs-any', 'faith-relics', 'academics-ap', 'titles-any', 'history-streets', 'staff-directory', 'school-events'];
 
 function answering(run: Run): Run {
   return sync(run, run.answerStartsAt);
@@ -86,13 +86,14 @@ describe('run flow', () => {
   });
 
   it('plays seven rounds, totals the score and finishes', () => {
-    const answers = ['Moses Club', 'Gertrude', '2-D Art & Design', 'Softball', 'St. Phillip Street', 'Moses', 'Individual Responsibility'];
     let run = createRun(IDS, T0, 'r1');
     let now = T0;
     for (let round = 0; round < ROUNDS_PER_RUN; round += 1) {
       assert.equal(run.index, round);
+      const answer = getPrompt(IDS[round])?.answers.find(({ points }) => points === 100);
+      assert.ok(answer, IDS[round]);
       now = run.answerStartsAt + 1000;
-      run = submit(sync(run, now), answers[round], now, getPrompt).run;
+      run = submit(sync(run, now), answer.canonical, now, getPrompt).run;
       assert.equal(run.phase, 'reveal');
       now += 4000;
       run = advance(run, now);

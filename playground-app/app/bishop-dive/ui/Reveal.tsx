@@ -68,7 +68,7 @@ export function Reveal({ result, prompt, round, onNext }: RevealProps) {
         )}
         {!result.canonical && (
           <>
-            <span className={styles.muted}>{prompt.answers.length === 1 ? ' Answer ' : ' One answer '}</span>
+            <span className={styles.muted}> One answer </span>
             <strong>{prompt.answers[0].canonical}</strong>
           </>
         )}
@@ -105,7 +105,20 @@ export function Reveal({ result, prompt, round, onNext }: RevealProps) {
         </button>
       </div>
       <details className={styles.revealSources}>
-        <summary>Sources</summary>
+        <summary>Answer examples and sources</summary>
+        <ul aria-label="Example answers by depth">
+          {TIERS.map(({ id, points }) => {
+            const names = prompt.answers
+              .filter((answer) => answer.tier === id)
+              .slice(0, 2)
+              .map((answer) => answer.canonical);
+            return (
+              <li key={id}>
+                <strong>{points} pts</strong> · {names.join(' / ')}
+              </li>
+            );
+          })}
+        </ul>
         <ul>
           {prompt.sources.map((source) => (
             <li key={source.url}>

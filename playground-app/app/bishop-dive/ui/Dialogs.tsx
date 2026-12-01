@@ -48,7 +48,7 @@ export function HowToPlay({ open, onClose }: { open: boolean; onClose: () => voi
     <Modal open={open} title="How to play" onClose={onClose}>
       <ol>
         <li>
-          Each dive has {ROUNDS_PER_RUN} prompts about Bishop England. Read each one before the clock starts.
+          Each dive has {ROUNDS_PER_RUN} prompts about Bishop England. Every scoring tier has multiple possible answers.
         </li>
         <li>
           You have {ANSWER_MS / 1000} seconds to land one valid answer. Press Enter or Dive to send it. If it isn’t on
@@ -92,7 +92,7 @@ export function HowToPlay({ open, onClose }: { open: boolean; onClose: () => voi
       </p>
       <p>
         Each dive mixes topics. This browser works through all {BANK.length} prompts before reshuffling, and a prompt
-        only appears once per dive. You can look up the sources after each round.
+        only appears once per dive. You can compare answers and look up the sources after each round.
       </p>
     </Modal>
   );

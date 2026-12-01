@@ -102,7 +102,7 @@ describe('matchAnswer', () => {
   it('never forgives typos in short answers or anything with digits', () => {
     assert.equal(matchAnswer(prompt('staff-directory'), 'Mosz').kind, 'invalid');
     assert.equal(matchAnswer(prompt('academics-ap'), 'Physics 2').kind, 'miss');
-    assert.equal(matchAnswer(prompt('academics-nhs'), '4.6 GPA').kind, 'invalid');
+    assert.equal(matchAnswer(prompt('academics-requirements'), '4.6 GPA').kind, 'invalid');
   });
 
   it('suggests the one answer that starts with what was typed', () => {

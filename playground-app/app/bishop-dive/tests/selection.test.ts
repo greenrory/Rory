@@ -42,15 +42,21 @@ describe('drawPrompts', () => {
     }
   });
 
-  it('mixes topics and answer styles through two full rotations of the playable bank', () => {
+  it('mixes topics through two full rotations of the playable bank', () => {
     const { draws } = playRuns(BANK, Math.ceil(2 * BANK.length / RUN));
     for (const ids of draws) {
       const prompts = ids.map((id) => getPrompt(id)!);
       const topics = new Set(prompts.map(({ category }) => category));
-      const clues = prompts.filter(({ answers }) => answers.length === 1);
       assert.ok(topics.size >= 5, `Too few topics in ${ids.join(', ')}`);
-      assert.ok(clues.length > 0 && clues.length < RUN, `No mix of styles in ${ids.join(', ')}`);
     }
+  });
+
+  it('prefers a broad answer pool for the opening round', () => {
+    const broad = getPrompt('clubs-any')!;
+    const narrow = getPrompt('campus-downtown-spaces')!;
+    const bank = [broad, ...Array.from({ length: RUN }, (_, i) => ({ ...narrow, id: `narrow-${i}` }))];
+    const { ids } = drawPrompts(bank, EMPTY_HISTORY, RUN, seededRng(7));
+    assert.equal(ids[0], broad.id);
   });
 
   it('puts prompts from the last two runs at the back of a fresh cycle', () => {

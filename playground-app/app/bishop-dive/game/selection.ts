@@ -31,7 +31,7 @@ export function seededRng(seed: number): Rng {
 }
 
 /**
- * Deal from the remaining deck, mixing topics and giving each dive an open-ended opener
+ * Deal from the remaining deck, mixing topics and opening with a broad answer pool
  * when possible. A reshuffle keeps every card, even cards we must skip for this dive.
  */
 export function drawPrompts(
@@ -59,23 +59,16 @@ export function drawPrompts(
   const picked = new Set<string>();
   const topicsInDive = new Map<Category, number>();
   let lastTopic: Category | undefined;
-  let cluesInDive = 0;
   while (picked.size < count) {
     if (deck.length === 0) deck = shuffle(bankIds, rng);
     const eligible = deck.filter((id) => !picked.has(id));
     const bestRank = Math.min(...eligible.map(freshnessRank));
     const candidates = eligible.filter((id) => freshnessRank(id) === bestRank).map((id) => byId.get(id)!);
     const topicsLeft = new Map<Category, number>();
-    let cluesLeft = 0;
-    for (const { category, answers } of candidates) {
+    for (const { category } of candidates) {
       topicsLeft.set(category, (topicsLeft.get(category) ?? 0) + 1);
-      if (answers.length === 1) cluesLeft += 1;
     }
-    const clueShare = (cluesInDive + cluesLeft) / (picked.size + candidates.length);
-    const preferClue = cluesInDive < Math.round((picked.size + 1) * clueShare);
-    const stylePenalty = (prompt: PlayablePrompt) => picked.size === 0
-      ? Number(prompt.answers.length < 5)
-      : Number((prompt.answers.length === 1) !== preferClue);
+    const openerPenalty = (prompt: PlayablePrompt) => Number(picked.size === 0 && prompt.answers.length < 16);
     const divesLeft = Math.ceil(candidates.length / count);
     const topicPenalty = (category: Category) => {
       const used = topicsInDive.get(category) ?? 0;
@@ -88,14 +81,13 @@ export function drawPrompts(
     const [next] = candidates.sort((a, b) =>
       topicPenalty(a.category) - topicPenalty(b.category) ||
       Number(a.category === lastTopic) - Number(b.category === lastTopic) ||
-      stylePenalty(a) - stylePenalty(b) ||
+      openerPenalty(a) - openerPenalty(b) ||
       (picked.size === 0 ? 0 : (topicsLeft.get(b.category) ?? 0) - (topicsLeft.get(a.category) ?? 0)),
     );
     picked.add(next.id);
     deck.splice(deck.indexOf(next.id), 1);
     topicsInDive.set(next.category, (topicsInDive.get(next.category) ?? 0) + 1);
     lastTopic = next.category;
-    if (next.answers.length === 1) cluesInDive += 1;
   }
 
   let serial = history.serial;

@@ -10,6 +10,7 @@ export interface BankReport {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PROMPT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const MIN_ANSWERS_PER_TIER = 2;
 
 function isRealDate(value: string): boolean {
   if (!ISO_DATE.test(value)) return false;
@@ -64,10 +65,8 @@ export function validateBank(bank: readonly PromptDef[], minimumPrompts = 7): Ba
       errors.push(`${where} Has no answers.`);
       continue;
     }
-    if (!prompt.answers.some((answer) => answer.points === 100)) {
-      errors.push(`${where} Needs at least one 100-point answer so a perfect 700 is possible.`);
-    }
-    const canonicals = new Map<string, string>();
+    const canonicals = new Set<string>();
+    const answersPerTier = new Map<number, number>();
     for (const answer of prompt.answers) {
       const tier = TIERS.find((item) => item.id === answer.tier);
       if (!(TIER_POINTS as readonly number[]).includes(answer.points)) {
@@ -78,10 +77,18 @@ export function validateBank(bank: readonly PromptDef[], minimumPrompts = 7): Ba
       const canonical = normalize(answer.canonical);
       if (!canonical) errors.push(`${where} An answer has an empty canonical form.`);
       if (canonicals.has(canonical)) errors.push(`${where} Duplicate answer "${answer.canonical}".`);
-      canonicals.set(canonical, answer.canonical);
+      if (canonical && !canonicals.has(canonical)) {
+        answersPerTier.set(answer.points, (answersPerTier.get(answer.points) ?? 0) + 1);
+      }
+      canonicals.add(canonical);
       for (const alias of answer.aliases) {
         if (!normalize(alias)) errors.push(`${where} "${answer.canonical}" has an empty alias.`);
       }
+    }
+    const sparseTiers = TIERS.filter(({ points }) => (answersPerTier.get(points) ?? 0) < MIN_ANSWERS_PER_TIER);
+    if (sparseTiers.length) {
+      const scores = sparseTiers.map(({ points }) => points).join(', ');
+      errors.push(`${where} Needs two distinct answers at each scoring tier. Add answers at ${scores} points.`);
     }
 
     // Conflicting keys: one spelling that would point at two different answers.
