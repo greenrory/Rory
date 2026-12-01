@@ -24,16 +24,14 @@ const danceTracks = {
   ].map(([angle, lift]) => `rotate(${angle}deg) scaleY(${lift})`),
 };
 
-const blinkFrames = [
-  { transform: 'none', easing: 'ease-in-out' },
-  { transform: 'scaleY(.18)', offset: .3 },
-  { transform: 'scaleY(.18)', offset: .6, easing: 'ease-in-out' },
-  { transform: 'none' },
-];
+const blinkDuration = 430;
 
 function startPortrait(portrait) {
   const sketch = portrait.querySelector('.phil-sketch');
-  const eyes = portrait.querySelectorAll('.phil-eye');
+  const eyes = [...portrait.querySelectorAll('[data-phil-eye-y]')].map((eye) => ({
+    eye,
+    centerY: Number(eye.dataset.philEyeY),
+  }));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const tracks = Object.entries(danceTracks).map(([selector, transforms]) => ({
     part: portrait.querySelector(selector),
@@ -41,11 +39,41 @@ function startPortrait(portrait) {
   }));
   let hasDanced = false;
   let blinkTimer;
+  let greetingBlinkTimer;
+  let blinkFrame;
 
-  function blink(delay = 0) {
+  function resetEyes() {
+    for (const { eye } of eyes) eye.removeAttribute('transform');
+  }
+
+  function stopBlink() {
+    window.clearTimeout(greetingBlinkTimer);
+    window.cancelAnimationFrame(blinkFrame);
+    resetEyes();
+  }
+
+  function blink() {
     if (reducedMotion.matches || document.hidden) return;
 
-    for (const eye of eyes) eye.animate(blinkFrames, { duration: 430, delay });
+    window.cancelAnimationFrame(blinkFrame);
+    let startedAt;
+    function draw(now) {
+      startedAt ??= now;
+      const progress = (now - startedAt) / blinkDuration;
+      if (progress >= 1) {
+        resetEyes();
+        return;
+      }
+
+      const closure = Math.min(progress / .3, 1) - Math.max((progress - .6) / .4, 0);
+      const scale = 1 - .82 * closure ** 2 * (3 - 2 * closure);
+      // Scale around an anchor in the drawing's coordinates, independent of compositing.
+      for (const { eye, centerY } of eyes) {
+        eye.setAttribute('transform', `matrix(1 0 0 ${scale} 0 ${centerY * (1 - scale)})`);
+      }
+      blinkFrame = window.requestAnimationFrame(draw);
+    }
+    blinkFrame = window.requestAnimationFrame(draw);
   }
 
   function scheduleBlink() {
@@ -66,7 +94,7 @@ function startPortrait(portrait) {
     hasDanced = true;
     const settle = () => sketch.removeAttribute('data-dancing');
     bodyAnimation.finished.then(settle, settle);
-    blink(1.5 * beatMs);
+    greetingBlinkTimer = window.setTimeout(blink, 1.5 * beatMs);
     scheduleBlink();
   }
 
@@ -75,11 +103,13 @@ function startPortrait(portrait) {
   });
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
+      stopBlink();
       for (const animation of portrait.getAnimations({ subtree: true })) animation.cancel();
     }
     scheduleBlink();
   });
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopBlink();
     if (!document.hidden && !hasDanced) greet();
     else scheduleBlink();
   });

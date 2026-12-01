@@ -38,11 +38,6 @@
   overflow: visible;
 }
 
-.phil-eye {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
 .phil-limbs {
   display: none;
 }
