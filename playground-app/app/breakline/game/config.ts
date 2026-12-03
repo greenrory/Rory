@@ -22,14 +22,13 @@ export const SESSION = {
   finishGrace: 3,
 } as const;
 
+// Size, steepness, peel speed, lip thickness and power differ per spot: see spots.ts.
 export const WAVE = {
-  baseHeight: 4.3,
-  /** Gradual sections along the beach: [amplitude (fraction), wavelength (m), phase]. */
+  /** Gradual sections along the beach: [amplitude (fraction), wavelength (m), phase]. Scaled per spot. */
   heightSections: [
     [0.17, 160, 0.4],
     [0.08, 63, 2.1],
   ],
-  steepBase: 0.55,
   steepSections: [
     [0.24, 118, 1.3],
     [0.1, 49, 4.0],
@@ -44,10 +43,8 @@ export const WAVE = {
   troughWidth: 1.7,
   backDecay: 1.6,
   /** Next set of swell behind the wave (visual only). */
-  backSwellHeight: 0.3,
   backSwellOffset: 9,
 
-  peelSpeed: 9.2,
   /** The curl speeds up when the rider runs too far ahead, keeping the action close. */
   catchUpStart: 48,
   catchUpRate: 0.28,
@@ -55,7 +52,6 @@ export const WAVE = {
 
   /** Pocket: the steep, powerful section just ahead of the curl. */
   pocketLength: 16,
-  pocketSteepBoost: 0.3,
   /** Shoulder: the face weakens and softens far ahead of the curl. */
   shoulderStart: 42,
   shoulderLength: 60,
@@ -69,7 +65,6 @@ export const WAVE = {
   brokenFadeEnd: -52,
 
   /** Lip curl (visual geometry only; never ridden). */
-  curlRadius: 0.27,
   curlSweep: 3.1,
   curlFullUntil: 1.5,
   curlFadeEnd: 10,
@@ -244,6 +239,8 @@ export const SCORE = {
   flips: [0, 1600, 4400],
   grab: 250,
   grabFull: 450,
+  /** Clearing something floating in the water. */
+  hurdle: 420,
   sketchy: 0.5,
 
   /** Speed bonus: up to +maxSpeedBonus at fast speeds. */
@@ -280,6 +277,26 @@ export const CAMERA = {
   fov: 60,
   fovSpeedGain: 0.55,
   fovMaxGain: 9,
+} as const;
+
+export const OBSTACLES = {
+  /** Seconds between new obstacles, and the most in the water at once. */
+  spawnMin: 3,
+  spawnMax: 5.4,
+  firstSpawn: 2,
+  maxAlive: 4,
+  /** Spawn this far ahead of the rider (m), never closer than minU ahead of the curl. */
+  aheadMin: 34,
+  aheadMax: 62,
+  minU: 14,
+  minSpacing: 9,
+  /** Placement up the face (sigma). */
+  sigmaMin: 0.12,
+  sigmaMax: 0.72,
+  /** Extra reach of the board and rider around an obstacle (m). */
+  riderRadius: 0.38,
+  /** Clear zone around a respawn (m). */
+  respawnClear: 14,
 } as const;
 
 export const RENDER = {

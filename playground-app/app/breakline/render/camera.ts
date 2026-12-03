@@ -26,6 +26,8 @@ export class ChaseCamera {
   private readonly desired = new THREE.Vector3();
   private shakeAmount = 0;
   private initialized = false;
+  /** Bigger waves pull the camera further back and up. */
+  private scale = 1;
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(CAMERA.fov, aspect, 0.1, 3000);
@@ -37,6 +39,10 @@ export class ChaseCamera {
 
   reset() {
     this.initialized = false;
+  }
+
+  setScale(scale: number) {
+    this.scale = scale;
   }
 
   update(target: CameraTarget, dt: number, surfaceAt: (x: number, z: number) => number, time: number) {
@@ -60,10 +66,12 @@ export class ChaseCamera {
     const sx = -fz;
     const sz = fx;
     const shoreSide = sz >= 0 ? 1 : -1;
+    const distance = CAMERA.distance * this.scale;
+    const offset = CAMERA.shoreOffset * this.scale;
     this.desired.set(
-      target.x - fx * CAMERA.distance + sx * CAMERA.shoreOffset * shoreSide,
-      this.baseY + CAMERA.height,
-      target.z - fz * CAMERA.distance + sz * CAMERA.shoreOffset * shoreSide,
+      target.x - fx * distance + sx * offset * shoreSide,
+      this.baseY + CAMERA.height * this.scale,
+      target.z - fz * distance + sz * offset * shoreSide,
     );
     const floor = surfaceAt(this.desired.x, this.desired.z) + CAMERA.clearance;
     if (this.desired.y < floor) this.desired.y = floor;

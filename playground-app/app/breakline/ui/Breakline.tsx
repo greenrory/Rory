@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { BOARDS, boardById, type BoardId } from '../game/boards';
 import type { SimEvent } from '../game/events';
 import type { HeldControl } from '../game/input';
-import { browserStore, DEFAULT_SAVE, loadSave, recordSession, writeSave, type Quality, type SaveData } from '../game/storage';
+import { SPOTS, spotById, type SpotId } from '../game/spots';
+import { browserStore, DEFAULT_SAVE, loadSave, recordSession, spotBest, writeSave, type Quality, type SaveData } from '../game/storage';
 import type { HudSnapshot, Phase, SessionResult } from '../game/world';
 import type { BreaklineGame } from '../client/game';
 import styles from './breakline.module.css';
@@ -20,6 +22,127 @@ interface Outcome {
   result: SessionResult;
   newBest: boolean;
   best: number;
+  spot: SpotId;
+}
+
+const LOAD_STAGES = ['Loading the engine', 'Shaping the wave', 'Paddling out'] as const;
+
+/** The loading screen: an animated breaking wave, the wordmark and real load stages. */
+function Loader({ stage, done, error }: { stage: number; done: boolean; error: boolean }) {
+  const progress = done ? 1 : (stage + 1) / (LOAD_STAGES.length + 1);
+  return (
+    <div className={styles.loader} data-done={done || undefined} aria-hidden={done || undefined}>
+      <div className={styles.loaderGlow} />
+      <div className={styles.loaderInner} role="status" aria-live="polite">
+        <svg className={styles.loaderWave} viewBox="0 0 320 150" aria-hidden="true">
+          <defs>
+            <linearGradient id="bl-face" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#7fe9d6" />
+              <stop offset="0.55" stopColor="#1aa3a8" />
+              <stop offset="1" stopColor="#0b4a66" />
+            </linearGradient>
+            <linearGradient id="bl-swell" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#13889f" />
+              <stop offset="1" stopColor="#072b35" />
+            </linearGradient>
+            {/* Feather the strip's left and right edges into the background. */}
+            <linearGradient id="bl-fade-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#000" />
+              <stop offset="0.16" stopColor="#fff" />
+              <stop offset="0.84" stopColor="#fff" />
+              <stop offset="1" stopColor="#000" />
+            </linearGradient>
+            <mask id="bl-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="150">
+              <rect x="0" y="0" width="320" height="150" fill="url(#bl-fade-grad)" />
+            </mask>
+          </defs>
+          <g mask="url(#bl-fade)">
+            {/* Swell lines rolling in behind the wave */}
+            <path className={styles.swellFar} d="M0 104 Q40 96 80 104 T160 104 T240 104 T320 104 T400 104 T480 104 V150 H0 Z" fill="#0d5f73" opacity="0.6" />
+            <path className={styles.swellNear} d="M0 116 Q40 106 80 116 T160 116 T240 116 T320 116 T400 116 T480 116 V150 H0 Z" fill="url(#bl-swell)" />
+            {/* The breaking wave: face, throwing lip and the curl */}
+            <g className={styles.curlGroup}>
+              <path d="M54 132 C 96 128 132 104 152 66 C 166 40 196 28 222 36 C 244 43 252 64 240 78 C 232 87 218 86 214 76 C 210 66 220 58 228 62 C 214 50 190 56 180 76 C 166 104 150 124 140 132 Z" fill="url(#bl-face)" />
+              <path className={styles.lipLine} d="M152 66 C 166 40 196 28 222 36 C 244 43 252 64 240 78 C 232 87 218 86 214 76" fill="none" stroke="#f2fbf8" strokeWidth="3.2" strokeLinecap="round" />
+              <path className={styles.sprayLine} d="M222 34 C 236 22 254 20 268 24" fill="none" stroke="#f2fbf8" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 7" />
+              <path className={styles.sprayLine2} d="M230 40 C 246 30 262 30 280 36" fill="none" stroke="#bff3ea" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="1.5 8" />
+            </g>
+            {/* A tiny surfer trimming across the face */}
+            <g className={styles.loaderSurfer}>
+              <ellipse cx="0" cy="0" rx="10" ry="2" fill="#f2fbf8" transform="rotate(-24)" />
+              <path d="M-2 -3 L 0 -10 L 3 -16 M 0 -10 L -5 -6 M 3 -16 L 8 -14 M 3 -16 L -3 -18" stroke="#04212a" strokeWidth="2.6" strokeLinecap="round" fill="none" transform="rotate(-18)" />
+              <circle cx="4" cy="-22" r="2.6" fill="#04212a" transform="rotate(-18)" />
+            </g>
+            <path className={styles.foamLine} d="M0 134 Q20 130 40 134 T80 134 T120 134 T160 134 T200 134 T240 134 T280 134 T320 134 T360 134 T400 134" fill="none" stroke="#f2fbf8" strokeWidth="2" opacity="0.7" />
+          </g>
+        </svg>
+        <p className={styles.loaderWord}>BREAKLINE</p>
+        <div className={styles.loaderBar} aria-hidden="true">
+          <span style={{ transform: `scaleX(${progress})` }} />
+        </div>
+        <p className={styles.loaderStage}>{error ? 'Something went wrong' : done ? 'Ready' : `${LOAD_STAGES[Math.min(stage, LOAD_STAGES.length - 1)]}…`}</p>
+      </div>
+    </div>
+  );
+}
+
+function Meter({ label, value }: { label: string; value: number }) {
+  return (
+    <div className={styles.meter}>
+      <span>{label}</span>
+      <span className={styles.meterBar} role="img" aria-label={`${label} ${value} out of 5`}>
+        {[1, 2, 3, 4, 5].map((step) => (
+          <i key={step} data-on={step <= value || undefined} />
+        ))}
+      </span>
+    </div>
+  );
+}
+
+interface PickerProps {
+  label: string;
+  title: string;
+  detail: string;
+  blurb: string;
+  index: number;
+  count: number;
+  onStep(direction: -1 | 1): void;
+  children?: React.ReactNode;
+}
+
+/** A compact carousel: previous and next arrows around the current choice. */
+function Picker({ label, title, detail, blurb, index, count, onStep, children }: PickerProps) {
+  return (
+    <section className={styles.picker} aria-label={label}>
+      <div className={styles.pickerHead}>
+        <h2>{label}</h2>
+        <span className={styles.pickerDots} aria-hidden="true">
+          {Array.from({ length: count }, (_, i) => (
+            <i key={i} data-on={i === index || undefined} />
+          ))}
+        </span>
+      </div>
+      <div className={styles.pickerRow}>
+        <button type="button" className={styles.pickerArrow} onClick={() => onStep(-1)} aria-label={`Previous ${label.toLowerCase()}`}>
+          ‹
+        </button>
+        <div className={styles.pickerChoice} aria-live="polite">
+          <strong>{title}</strong>
+          <span>{detail}</span>
+        </div>
+        <button type="button" className={styles.pickerArrow} onClick={() => onStep(1)} aria-label={`Next ${label.toLowerCase()}`}>
+          ›
+        </button>
+      </div>
+      <p className={styles.pickerBlurb}>{blurb}</p>
+      {children}
+    </section>
+  );
+}
+
+/** Runs after the browser has painted twice, so a state change is on screen first. */
+function await2Frames(run: () => void) {
+  requestAnimationFrame(() => requestAnimationFrame(run));
 }
 
 const formatScore = (value: number) => Math.round(value).toLocaleString('en-US');
@@ -105,6 +228,11 @@ export function Breakline() {
   const [controlsOpen, setControlsOpen] = useState(false);
   const [coach, setCoach] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'no-webgl' | 'error'>('loading');
+  const [loadStage, setLoadStage] = useState(0);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [loaderGone, setLoaderGone] = useState(false);
+  /** The spot being paddled out to while the scene rebuilds. */
+  const [switching, setSwitching] = useState<SpotId | null>(null);
   const [touch, setTouch] = useState(false);
   const [beat, setBeat] = useState<string | null>(null);
 
@@ -139,8 +267,26 @@ export function Breakline() {
         setStatus('no-webgl');
         return;
       }
+      setLoadStage(1);
+      // Let the loader paint the new stage before the scene is built.
+      await2Frames(() => {
+        if (cancelled || !canvasRef.current) return;
+        start3d(Game);
+      });
+    }).catch((error: unknown) => {
+      console.error('BREAKLINE failed to load', error);
+      if (!cancelled) setStatus('error');
+    });
+
+    const start3d = (Game: typeof BreaklineGame) => {
+      if (!canvasRef.current) return;
       try {
-        game = new Game(canvasRef.current, resolveQuality(loaded.quality), loaded.muted, {
+        const setup = { quality: resolveQuality(loaded.quality), muted: loaded.muted, spot: loaded.spot, board: loaded.board, obstacles: loaded.obstacles };
+        game = new Game(canvasRef.current, setup, {
+          onReady: () => {
+            setSceneReady(true);
+            setSwitching(null);
+          },
           onHud: (snapshot) => setHud(snapshot),
           onPhase: (next, isPaused) => {
             setPhase(next);
@@ -148,9 +294,10 @@ export function Breakline() {
           },
           onFinish: (result) => {
             const before = saveRef.current;
-            const { save: next, newBest } = recordSession(before, result);
+            const spot = gameRef.current?.spot ?? before.spot;
+            const { save: next, newBest } = recordSession(before, result, spot);
             setSave(next);
-            setOutcome({ result, newBest, best: next.best });
+            setOutcome({ result, newBest, best: spotBest(next, spot), spot });
           },
           onMuteToggle: () => {
             const next = { ...saveRef.current, muted: !saveRef.current.muted };
@@ -192,12 +339,13 @@ export function Breakline() {
         if (new URLSearchParams(window.location.search).has('debug')) {
           (window as unknown as { breakline?: BreaklineGame }).breakline = game;
         }
+        setLoadStage(2);
         setStatus('ready');
       } catch (error) {
         console.error('BREAKLINE failed to start', error);
         setStatus('error');
       }
-    });
+    };
 
     return () => {
       cancelled = true;
@@ -249,6 +397,40 @@ export function Breakline() {
     gameRef.current?.setQuality(resolveQuality(quality));
   };
 
+  const toggleObstacles = () => {
+    const next = { ...saveRef.current, obstacles: !saveRef.current.obstacles };
+    setSave(next);
+    gameRef.current?.setObstacles(next.obstacles);
+  };
+
+  const stepSpot = (direction: -1 | 1) => {
+    if (switching) return;
+    const index = SPOTS.findIndex((spot) => spot.id === saveRef.current.spot);
+    const next = SPOTS[(index + direction + SPOTS.length) % SPOTS.length].id;
+    setSave({ ...saveRef.current, spot: next });
+    const game = gameRef.current;
+    if (!game) return;
+    // Fade to the curtain first, then rebuild the scene behind it.
+    setSwitching(next);
+    window.setTimeout(() => {
+      if (gameRef.current === game) game.setSpot(next);
+    }, 180);
+  };
+
+  const stepBoard = (direction: -1 | 1) => {
+    const index = BOARDS.findIndex((board) => board.id === saveRef.current.board);
+    const next: BoardId = BOARDS[(index + direction + BOARDS.length) % BOARDS.length].id;
+    setSave({ ...saveRef.current, board: next });
+    gameRef.current?.setBoard(next);
+  };
+
+  // The loader fades out once the first frame is on screen, then leaves the page.
+  useEffect(() => {
+    if (!sceneReady || loaderGone) return;
+    const timer = window.setTimeout(() => setLoaderGone(true), 900);
+    return () => window.clearTimeout(timer);
+  }, [sceneReady, loaderGone]);
+
   const touchHandlers = (control: HeldControl) => ({
     onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => {
       event.preventDefault();
@@ -265,6 +447,8 @@ export function Breakline() {
     onContextMenu: (event: React.MouseEvent) => event.preventDefault(),
   });
 
+  const spot = spotById(save.spot);
+  const board = boardById(save.board);
   const playing = phase === 'countdown' || phase === 'riding' || phase === 'finishing';
   const showHud = playing || phase === 'results';
   const timeLeft = hud?.timeLeft ?? 90;
@@ -272,6 +456,10 @@ export function Breakline() {
     <div className={styles.settings}>
       <button type="button" className={styles.chip} onClick={toggleMute} aria-pressed={!save.muted}>
         {save.muted ? 'Sound off' : 'Sound on'}
+      </button>
+      <button type="button" className={styles.chip} onClick={toggleObstacles} aria-pressed={save.obstacles}>
+        <span className={styles.chipDot} data-on={save.obstacles || undefined} aria-hidden="true" />
+        Obstacles {save.obstacles ? 'on' : 'off'}
       </button>
       <label className={styles.chip}>
         <span>Quality</span>
@@ -390,22 +578,47 @@ export function Breakline() {
         <div className={styles.beat} key={beat} aria-live="assertive">{beat}</div>
       )}
 
-      {/* Start screen */}
+      {/* Start screen: pick a spot and a board, then paddle in. */}
       {phase === 'menu' && status === 'ready' && (
         <div className={styles.menuLayer}>
           <div className={styles.card + ' ' + styles.startCard}>
             <p className={styles.eyebrow}>A 90-second surf session</p>
             <h1 className={styles.wordmark}>BREAKLINE</h1>
-            <p className={styles.body}>
+            <p className={`${styles.body} ${styles.startBody}`}>
               Drop down the face, bottom turn, drive at the lip and launch. Link maneuvers into a combo, ride clean to bank it,
               and stay ahead of the whitewater.
             </p>
+            <Picker
+              label="Spot"
+              title={spot.name}
+              detail={`${spot.place} · ${spot.direction === 'right' ? 'Right' : 'Left'}`}
+              blurb={spot.blurb}
+              index={SPOTS.indexOf(spot)}
+              count={SPOTS.length}
+              onStep={stepSpot}
+            />
+            <Picker
+              label="Board"
+              title={`${board.model} ${board.size}`}
+              detail={`${board.kind} · ${board.construction}`}
+              blurb={board.blurb}
+              index={BOARDS.indexOf(board)}
+              count={BOARDS.length}
+              onStep={stepBoard}
+            >
+              <div className={styles.meters}>
+                <Meter label="Speed" value={board.stats.speed} />
+                <Meter label="Turn" value={board.stats.turn} />
+                <Meter label="Air" value={board.stats.air} />
+                <Meter label="Glide" value={board.stats.glide} />
+              </div>
+            </Picker>
             <div className={styles.bestRow}>
-              <span>Personal best</span>
-              <strong>{formatScore(save.best)}</strong>
+              <span>Best at {spot.name}</span>
+              <strong>{formatScore(spotBest(save, spot.id))}</strong>
             </div>
             <div className={styles.actions}>
-              <button type="button" className={styles.primary} onClick={start} autoFocus>
+              <button type="button" className={styles.primary} onClick={start} autoFocus disabled={Boolean(switching)}>
                 Paddle in <kbd>Enter</kbd>
               </button>
               <button type="button" className={styles.secondary} onClick={() => setControlsOpen((open) => !open)} aria-expanded={controlsOpen}>
@@ -417,14 +630,16 @@ export function Breakline() {
           </div>
         </div>
       )}
-      {phase === 'menu' && status === 'loading' && (
-        <div className={styles.menuLayer}>
-          <div className={styles.card + ' ' + styles.startCard}>
-            <h1 className={styles.wordmark}>BREAKLINE</h1>
-            <p className={styles.body}>Waxing the board…</p>
-          </div>
-        </div>
-      )}
+
+      {/* Spot change: a quick curtain while the new coast is built. */}
+      <div className={styles.curtain} data-active={switching ? true : undefined} aria-hidden={!switching}>
+        {switching && (
+          <p>
+            <span>Paddling out at</span>
+            <strong>{spotById(switching).name}</strong>
+          </p>
+        )}
+      </div>
 
       {/* First-play controls */}
       {coach && playing && !paused && (
@@ -461,11 +676,11 @@ export function Breakline() {
       {phase === 'results' && outcome && (
         <div className={styles.center}>
           <div className={styles.card + ' ' + styles.resultsCard} role="dialog" aria-label="Session results">
-            <p className={styles.eyebrow}>Session over</p>
+            <p className={styles.eyebrow}>Session over · {spotById(outcome.spot).name}</p>
             <p className={styles.total}>{formatScore(outcome.result.score)}</p>
             {outcome.newBest && <p className={styles.newBest}>New personal best</p>}
             <dl className={styles.stats}>
-              <div><dt>Personal best</dt><dd>{formatScore(outcome.best)}</dd></div>
+              <div><dt>Best here</dt><dd>{formatScore(outcome.best)}</dd></div>
               <div><dt>Biggest combo</dt><dd>{formatScore(outcome.result.biggestCombo)}</dd></div>
               <div>
                 <dt>Best trick</dt>
@@ -485,6 +700,8 @@ export function Breakline() {
           </div>
         </div>
       )}
+
+      {!loaderGone && status !== 'no-webgl' && <Loader stage={loadStage} done={sceneReady} error={status === 'error'} />}
 
       {/* Touch controls */}
       {touch && playing && !paused && (

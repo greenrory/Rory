@@ -2,12 +2,18 @@
 // rendering, keyboard and touch input, sound and effects. The React shell drives it through
 // a small API and receives HUD snapshots and events back.
 
+import { boardById, type BoardId } from '../game/boards.ts';
 import { SIM } from '../game/config.ts';
 import type { SimEvent } from '../game/events.ts';
 import { clearInput, commandFor, createInput, heldControlFor, setHeld, type Command, type HeldControl } from '../game/input.ts';
 import { advance, createLoop, resetLoop } from '../game/loop.ts';
 import { copyQuat, lerp, quat, slerpQuat, vec3, type Quat, type Vec3 } from '../game/mathx.ts';
-import { createWorld, hudSnapshot, showMenu, startSession, stepWorld, type HudSnapshot, type Phase, type SessionResult, type World } from '../game/world.ts';
+import { spotById, type SpotId } from '../game/spots.ts';
+import {
+  createWorld, hudSnapshot, setBoard, setObstaclesEnabled, setSpot, showMenu, startSession, stepWorld,
+  type HudSnapshot, type Phase, type SessionResult, type World,
+} from '../game/world.ts';
+import { SPOT_THEMES } from '../render/spotThemes.ts';
 import { GameView, type FrameState, type RenderQuality } from '../render/view.ts';
 import { SoundEngine } from './audio.ts';
 
@@ -19,6 +25,16 @@ export interface GameCallbacks {
   onMuteToggle(): void;
   /** Called every frame with the bank progress (0..1) so the bar can move smoothly. */
   onFrame?(bankProgress: number, charge: number): void;
+  /** Called once the first frame of a spot has been drawn. */
+  onReady?(): void;
+}
+
+export interface GameSetup {
+  quality: RenderQuality;
+  muted: boolean;
+  spot: SpotId;
+  board: BoardId;
+  obstacles: boolean;
 }
 
 interface Snapshot {
@@ -45,7 +61,7 @@ export function webglAvailable() {
 }
 
 export class BreaklineGame {
-  private readonly world: World = createWorld();
+  private readonly world: World;
   private readonly input = createInput();
   private readonly loop = createLoop();
   private readonly view: GameView;
@@ -61,11 +77,18 @@ export class BreaklineGame {
   private lastHud = '';
   private readonly resizeObserver: ResizeObserver;
   private readonly host: HTMLElement;
+  private readonly canvas: HTMLCanvasElement;
+  /** Right-handers are drawn mirrored, so screen left and right swap in the simulation. */
+  private mirrored = false;
+  private readyPending = true;
 
-  constructor(canvas: HTMLCanvasElement, quality: RenderQuality, muted: boolean, callbacks: GameCallbacks) {
+  constructor(canvas: HTMLCanvasElement, setup: GameSetup, callbacks: GameCallbacks) {
     this.callbacks = callbacks;
-    this.view = new GameView(canvas, quality);
-    this.sound.setMuted(muted);
+    this.canvas = canvas;
+    this.world = createWorld({ spot: setup.spot, board: setup.board, obstacles: setup.obstacles });
+    this.view = new GameView(canvas, setup.quality, SPOT_THEMES[setup.spot], boardById(setup.board).shape);
+    this.applyMirror();
+    this.sound.setMuted(setup.muted);
     this.host = canvas.parentElement ?? canvas;
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(this.host);
@@ -134,6 +157,48 @@ export class BreaklineGame {
     return this.world.phase;
   }
 
+  /** Moves to another spot. Only from the menu: it resets the rider to the start. */
+  setSpot(spot: SpotId) {
+    if (spot === this.world.spot) return;
+    clearInput(this.input);
+    setSpot(this.world, spot);
+    this.view.setSpot(SPOT_THEMES[spot]);
+    this.applyMirror();
+    resetLoop(this.loop);
+    this.capture(this.current);
+    this.capture(this.previous);
+    this.readyPending = true;
+    this.paused = false;
+    this.callbacks.onPhase(this.world.phase, false);
+    this.pushHud(true);
+  }
+
+  setBoard(board: BoardId) {
+    setBoard(this.world, board);
+    this.view.setBoard(boardById(board).shape);
+  }
+
+  setObstacles(enabled: boolean) {
+    setObstaclesEnabled(this.world, enabled);
+  }
+
+  get spot() {
+    return this.world.spot;
+  }
+
+  private applyMirror() {
+    this.mirrored = spotById(this.world.spot).direction === 'right';
+    this.canvas.style.transform = this.mirrored ? 'scaleX(-1)' : '';
+  }
+
+  /** Maps an on-screen direction to the simulation's, which is flipped when the view is mirrored. */
+  private toSim(control: HeldControl): HeldControl {
+    if (!this.mirrored) return control;
+    if (control === 'left') return 'right';
+    if (control === 'right') return 'left';
+    return control;
+  }
+
   setMuted(muted: boolean) {
     this.sound.setMuted(muted);
   }
@@ -147,7 +212,7 @@ export class BreaklineGame {
   setTouch(control: HeldControl, down: boolean) {
     this.sound.unlock();
     if (this.paused) return;
-    setHeld(this.input, control, down);
+    setHeld(this.input, this.toSim(control), down);
   }
 
   /** Read-only view of the simulation, used by the ?debug playtesting hook. */
@@ -192,7 +257,7 @@ export class BreaklineGame {
       if (!playing && event.code === 'Space' && event.target instanceof HTMLButtonElement) return;
       event.preventDefault();
       this.sound.unlock();
-      if (playing && !this.paused) setHeld(this.input, held, true);
+      if (playing && !this.paused) setHeld(this.input, this.toSim(held), true);
       return;
     }
     const command = commandFor(event.code);
@@ -204,7 +269,7 @@ export class BreaklineGame {
 
   private onKeyUp = (event: KeyboardEvent) => {
     const held = heldControlFor(event.code);
-    if (held) setHeld(this.input, held, false);
+    if (held) setHeld(this.input, this.toSim(held), false);
   };
 
   private onBlur = () => {
@@ -330,8 +395,13 @@ export class BreaklineGame {
       turn: rider.turnRate,
       normal: rider.sample.normal,
       whitewater: rider.mode === 'riding' && rider.sample.state === 'whitewater',
+      obstacles: this.world.obstacles.list,
     };
     this.view.render(state, renderDt);
+    if (this.readyPending) {
+      this.readyPending = false;
+      this.callbacks.onReady?.();
+    }
 
     if (!this.paused) {
       const u = rider.x - this.world.curlX;

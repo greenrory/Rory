@@ -15,6 +15,19 @@
 
 import { WAVE } from './config.ts';
 import { clamp, lerp, saturate, smoothstep, type Vec3 } from './mathx.ts';
+import { DEFAULT_SPOT, spotById, type SpotWave } from './spots.ts';
+
+/**
+ * The active spot's wave tuning. One wave is ridden at a time, so the simulation and the renderer
+ * share this; the world sets it when the spot changes.
+ */
+const active: SpotWave = { ...spotById(DEFAULT_SPOT).wave };
+
+export function setWaveSpot(wave: SpotWave) {
+  Object.assign(active, wave);
+}
+
+export const waveSpot = (): Readonly<SpotWave> => active;
 
 const STEEP_LEVELS = 9;
 const TABLE_SIZE = 97;
@@ -142,11 +155,11 @@ export function createColumn(): WaveColumn {
 
 /** Base section height along the beach, before curl and shoulder effects. */
 export function sectionHeight(x: number) {
-  return WAVE.baseHeight * (1 + sections(x, WAVE.heightSections));
+  return active.baseHeight * (1 + active.heightVariation * sections(x, WAVE.heightSections));
 }
 
 export function sectionSteepness(x: number) {
-  return saturate(WAVE.steepBase + sections(x, WAVE.steepSections));
+  return saturate(active.steepBase + active.steepVariation * sections(x, WAVE.steepSections));
 }
 
 /** Fills `out` with the cross-section at x for a curl at curlX. */
@@ -161,7 +174,7 @@ export function columnAt(x: number, curlX: number, out: WaveColumn = createColum
   const height = Math.max(0.05, sectionHeight(x) * heightScale);
 
   const pocket = u >= -2 ? 1 - smoothstep(2, WAVE.pocketLength, u) : 0;
-  let steep = sectionSteepness(x) + WAVE.pocketSteepBoost * pocket - 0.4 * shoulder;
+  let steep = sectionSteepness(x) + active.pocketSteepBoost * pocket - 0.4 * shoulder;
   steep = lerp(steep, 0, broken);
   steep = saturate(steep);
 
@@ -211,8 +224,8 @@ function troughHeight(zn: number, widthN: number) {
 function backHeight(zn: number) {
   // The next sets lining up behind the wave (visual only; the back is never ridden).
   const swell =
-    WAVE.backSwellHeight * Math.exp(-(((zn + WAVE.backSwellOffset) / 2.8) ** 2)) +
-    WAVE.backSwellHeight * 0.65 * Math.exp(-(((zn + WAVE.backSwellOffset * 1.9) / 3.2) ** 2));
+    active.backSwellHeight * Math.exp(-(((zn + WAVE.backSwellOffset) / 2.8) ** 2)) +
+    active.backSwellHeight * 0.65 * Math.exp(-(((zn + WAVE.backSwellOffset * 1.9) / 3.2) ** 2));
   return F + (1 - F) * Math.exp(zn / WAVE.backDecay) + swell;
 }
 
@@ -347,7 +360,7 @@ export function curlPoint(column: WaveColumn, a: number, out: Vec3) {
   const h = column.height;
   // The lip leaves nearly vertical and pitches forward over the face rather than rising above it.
   const theta0 = Math.max(lipSlope(column), 1.3);
-  const radius = Math.max(0.02, WAVE.curlRadius * h * (0.25 + 0.75 * t));
+  const radius = Math.max(0.02, active.curlRadius * h * (0.25 + 0.75 * t));
   const sweep = WAVE.curlSweep * Math.pow(t, 0.8) * a;
   const alpha = theta0 + sweep;
   out.x = column.x;

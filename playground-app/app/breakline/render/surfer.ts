@@ -1,8 +1,9 @@
-// The shortboard and the articulated surfer. The pose is solved procedurally each frame:
+// The board and the articulated surfer. The pose is solved procedurally each frame:
 // feet stay planted on the deck, knees bend by two-bone IK, and the torso, arms and head respond
 // to compression, rail angle, turning, grabs and wipeouts.
 
 import * as THREE from 'three';
+import { boardById, DEFAULT_BOARD, type BoardShape } from '../game/boards.ts';
 import { clamp, lerp, rng } from '../game/mathx.ts';
 import { PALETTE } from './palette.ts';
 
@@ -22,52 +23,65 @@ export interface SurferPose {
   time: number;
 }
 
-// A 5'10" high-performance thruster: 70" x 19" x 2 7/16", squash tail, pulled-in nose.
-// HyFi-style build: a clean white deck with a carbon-fibre strip running down the middle in place
-// of a timber stringer, a full carbon-fibre bottom, a black three-piece tail pad and smoked fins.
-const BOARD_LENGTH = 1.778;
-const BOARD_HALF_WIDTH = 0.241;
-const BOARD_THICKNESS = 0.062;
+// Boards are built from their shape numbers (game/boards.ts): outline, foil, rocker, tail and fins.
+// Carbon builds have a white deck with a carbon-fibre strip down the middle instead of a timber
+// stringer and a full carbon-fibre bottom; PU builds are white with a timber stringer.
 const CARBON_STRIP_HALF = 0.03;
-const PAD_END = 0.17;
+/** Tail pad length (m) and the kick at its back edge. */
+const PAD_LENGTH = 0.3;
+const KICK_LENGTH = 0.125;
+const SWALLOW_DEPTH = 0.13;
 const AROUND = 28;
 
 /** Half width of the outline at t (0 tail, 1 nose). */
-function boardHalfWidth(t: number) {
-  const tail = 0.33 + 0.67 * Math.pow(Math.sin(Math.min(1, t / 0.46) * Math.PI * 0.5), 0.7);
-  const nose = Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, t - 0.47) / 0.53, 2.4)), 0.62);
-  return Math.max(0.01, BOARD_HALF_WIDTH * tail * nose);
+function boardHalfWidth(shape: BoardShape, t: number) {
+  const tail = shape.tailWidth + (1 - shape.tailWidth) * Math.pow(Math.sin(Math.min(1, t / shape.widePoint) * Math.PI * 0.5), 0.7);
+  const nose = Math.pow(Math.max(0, 1 - Math.pow(Math.max(0, t - shape.noseStart) / (1 - shape.noseStart), shape.noseCurve)), shape.noseFull);
+  return Math.max(0.01, shape.halfWidth * tail * nose);
 }
 
-function boardThickness(t: number) {
-  return BOARD_THICKNESS * (0.4 + 0.6 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t * 1.04 - 0.02))), 0.6));
+function boardThickness(shape: BoardShape, t: number) {
+  return shape.thickness * (0.4 + 0.6 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t * 1.04 - 0.02))), 0.6));
 }
 
-function boardRocker(t: number) {
-  return 0.115 * Math.pow(Math.max(0, t - 0.55) / 0.45, 2.3) + 0.04 * Math.pow(Math.max(0, 0.3 - t) / 0.3, 2);
+function boardRocker(shape: BoardShape, t: number) {
+  return shape.noseRocker * Math.pow(Math.max(0, t - 0.55) / 0.45, 2.3) + 0.04 * Math.pow(Math.max(0, 0.3 - t) / 0.3, 2);
+}
+
+/** Tail pad lift and kick at t. */
+function padLift(shape: BoardShape, t: number) {
+  if (!shape.pad) return 0;
+  const metres = t * shape.length;
+  if (metres >= PAD_LENGTH) return 0;
+  return 0.006 + (metres < KICK_LENGTH ? 0.022 * Math.sin((metres / KICK_LENGTH) * Math.PI) : 0);
 }
 
 /** Height of the deck's centreline at board-space x (including the tail pad and its kick). */
-export function deckHeight(x: number) {
-  const t = Math.min(1, Math.max(0, x / BOARD_LENGTH + 0.5));
-  const pad = t < PAD_END ? 0.006 + (t < 0.07 ? 0.022 * Math.sin((t / 0.07) * Math.PI) : 0) : 0;
-  return boardRocker(t) + boardThickness(t) * 0.72 + pad + 0.02;
+export function deckHeight(shape: BoardShape, x: number) {
+  const t = Math.min(1, Math.max(0, x / shape.length + 0.5));
+  return boardRocker(shape, t) + boardThickness(shape, t) * 0.72 + padLift(shape, t) + 0.02;
 }
 
-function boardGeometry() {
+/** Where the feet go: back foot over the fins, front foot a stance width ahead. On longer boards the
+ * rider stands further forward, toward the middle, like trimming a log. */
+export function stance(shape: BoardShape) {
+  const back = -shape.length / 2 + 0.33 + Math.max(0, shape.length - 2.2) * 0.9;
+  return { back, front: back + 0.76 };
+}
+
+function boardGeometry(shape: BoardShape) {
   const lengthSteps = 72;
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
+  const length = shape.length;
   for (let i = 0; i <= lengthSteps; i += 1) {
     const t = i / lengthSteps;
-    const x = (t - 0.5) * BOARD_LENGTH;
-    const halfWidth = boardHalfWidth(t);
+    const halfWidth = boardHalfWidth(shape, t);
     // Foil: thickest under the chest, thin rails toward both ends. Rocker: lifted nose, a little tail kick.
-    const thickness = boardThickness(t);
-    const rocker = boardRocker(t);
-    const onPad = t < PAD_END;
-    const kick = t < 0.07 ? 0.022 * Math.sin((t / 0.07) * Math.PI) : 0;
+    const thickness = boardThickness(shape, t);
+    const rocker = boardRocker(shape, t);
+    const lift = padLift(shape, t);
     // One extra vertex closes the ring so the texture has no seam smear at the rail.
     for (let k = 0; k <= AROUND; k += 1) {
       const a = (k / AROUND) * Math.PI * 2;
@@ -76,9 +90,17 @@ function boardGeometry() {
       const deckSide = sn > 0;
       const concave = deckSide ? 0 : 0.006 * (1 - Math.abs(c)) * Math.sin(Math.PI * t);
       let y = rocker + (deckSide ? Math.pow(sn, 0.8) * thickness * 0.72 : sn * thickness * 0.28 + concave);
-      if (deckSide && onPad && sn > 0.35) y += 0.006 + kick * sn;
+      if (deckSide && lift > 0 && sn > 0.35) y += 0.006 + (lift - 0.006) * sn;
+      let along = t * length;
+      if (shape.tail === 'swallow') {
+        // Cut a V into the tail: the centre of the tail is pulled forward, leaving two points.
+        along = Math.max(along, SWALLOW_DEPTH * Math.pow(1 - Math.abs(c), 1.3));
+      } else if (shape.tail === 'roundpin') {
+        // Round the tail corners off into a pin.
+        along = Math.max(along, 0.05 * Math.abs(c) * Math.max(0, 1 - t / 0.03));
+      }
       const z = c * halfWidth * (deckSide ? 0.97 : 1);
-      positions.push(x, y + 0.02, z);
+      positions.push(along - length / 2, y + 0.02, z);
       uvs.push(t, k / AROUND);
     }
   }
@@ -128,7 +150,7 @@ function carbonWeave(ctx: CanvasRenderingContext2D, x: number, y: number, width:
 }
 
 /** The board's paint job as a texture: u runs tail to nose, v runs around the rail (deck centre at 0.25). */
-function boardTexture() {
+function boardTexture(shape: BoardShape) {
   const width = 1024;
   const height = 512;
   const canvas = document.createElement('canvas');
@@ -137,32 +159,49 @@ function boardTexture() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   const vOf = (angle: number) => (angle / (Math.PI * 2)) * height;
+  /** Paints a band of constant width (metres) down the centreline of the deck or the bottom. */
+  const centreBand = (halfMetres: number, centre: number, paint: (px: number, top: number, bottom: number) => void) => {
+    for (let px = 0; px < width; px += 2) {
+      const ratio = Math.min(1, halfMetres / boardHalfWidth(shape, px / width));
+      const half = Math.PI / 2 - Math.acos(ratio);
+      paint(px, vOf(centre - half), vOf(centre + half));
+    }
+  };
   // Clean white deck and rails.
   ctx.fillStyle = PALETTE.board;
   ctx.fillRect(0, 0, width, height);
-  // Carbon bottom: everything below the rail line, wrapping just under the rail edge.
-  const railBelow = Math.PI + 0.12;
-  carbonWeave(ctx, 0, vOf(railBelow), width, vOf(Math.PI * 2 - 0.12) - vOf(railBelow), 6);
-  // Carbon strip down the middle of the deck, a constant width in metres along the whole board.
-  for (let px = 0; px < width; px += 2) {
-    const t = px / width;
-    const ratio = Math.min(1, CARBON_STRIP_HALF / boardHalfWidth(t));
-    const half = Math.PI / 2 - Math.acos(ratio);
-    const top = vOf(Math.PI / 2 - half);
-    const bottom = vOf(Math.PI / 2 + half);
-    carbonWeave(ctx, px, top, 2, bottom - top, 6);
+  if (shape.construction === 'carbon') {
+    // Carbon bottom: everything below the rail line, wrapping just under the rail edge.
+    const railBelow = Math.PI + 0.12;
+    carbonWeave(ctx, 0, vOf(railBelow), width, vOf(Math.PI * 2 - 0.12) - vOf(railBelow), 6);
+    // Carbon strip down the middle of the deck, a constant width in metres along the whole board.
+    centreBand(CARBON_STRIP_HALF, Math.PI / 2, (px, top, bottom) => carbonWeave(ctx, px, top, 2, bottom - top, 6));
+    // Fine white pinlines either side of the strip.
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    centreBand(CARBON_STRIP_HALF + 0.003, Math.PI / 2, (px, top, bottom) => {
+      ctx.fillRect(px, top - 1, 2, 1.4);
+      ctx.fillRect(px, bottom, 2, 1.4);
+    });
+  } else {
+    // Polyurethane: glassy white with a thin timber stringer on deck and bottom.
+    ctx.fillStyle = PALETTE.boardBottom;
+    ctx.fillRect(0, vOf(Math.PI + 0.12), width, vOf(Math.PI * 2 - 0.12) - vOf(Math.PI + 0.12));
+    ctx.fillStyle = '#b98d57';
+    centreBand(0.0025, Math.PI / 2, (px, top, bottom) => ctx.fillRect(px, top, 2, Math.max(1, bottom - top)));
+    centreBand(0.0025, Math.PI * 1.5, (px, top, bottom) => ctx.fillRect(px, top, 2, Math.max(1, bottom - top)));
   }
-  // Fine white pinlines either side of the strip.
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  for (let px = 0; px < width; px += 1) {
-    const t = px / width;
-    const ratio = Math.min(1, (CARBON_STRIP_HALF + 0.003) / boardHalfWidth(t));
-    const half = Math.PI / 2 - Math.acos(ratio);
-    ctx.fillRect(px, vOf(Math.PI / 2 - half) - 1, 1, 1.4);
-    ctx.fillRect(px, vOf(Math.PI / 2 + half), 1, 1.4);
-  }
-  // Black three-piece tail pad with arch grooves, over the carbon strip.
-  const padWidth = PAD_END * width;
+  if (shape.pad) paintPad(ctx, shape, width, vOf);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  // Canvas rows map straight to v (deck centre at v = 0.25), so no vertical flip.
+  texture.flipY = false;
+  return texture;
+}
+
+/** Black three-piece tail pad with arch grooves. */
+function paintPad(ctx: CanvasRenderingContext2D, shape: BoardShape, width: number, vOf: (angle: number) => number) {
+  const padWidth = Math.min(0.4, PAD_LENGTH / shape.length) * width;
   const padTop = vOf(0.36);
   const padBottom = vOf(Math.PI - 0.36);
   ctx.fillStyle = PALETTE.tailPad;
@@ -173,12 +212,6 @@ function boardTexture() {
   ctx.fillStyle = '#0a0b0d';
   ctx.fillRect(0, vOf(Math.PI / 2 - 0.55), padWidth, 2);
   ctx.fillRect(0, vOf(Math.PI / 2 + 0.55), padWidth, 2);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  // Canvas rows map straight to v (deck centre at v = 0.25), so no vertical flip.
-  texture.flipY = false;
-  return texture;
 }
 
 function finGeometry(base: number, depth: number) {
@@ -192,15 +225,45 @@ function finGeometry(base: number, depth: number) {
   return geometry;
 }
 
+/** Fin placements in board space: [x, z, toe, cant, base, depth]. */
+function finLayout(shape: BoardShape): [number, number, number, number, number, number][] {
+  const tail = -shape.length / 2;
+  const sideAt = (fromTail: number, inset: number) => boardHalfWidth(shape, fromTail / shape.length) - inset;
+  if (shape.fins === 'single') {
+    // One big, raked centre fin set forward of the tail.
+    return [[tail + 0.26, 0, 0, 0, 0.22, 0.21]];
+  }
+  if (shape.fins === 'twin') {
+    // Twin: two big, upright-ish keels set wide near the rails.
+    const x = tail + 0.3;
+    const z = sideAt(0.3, 0.055);
+    return [
+      [x, z, 0.06, -0.12, 0.15, 0.13],
+      [x, -z, -0.06, 0.12, 0.15, 0.13],
+    ];
+  }
+  // Thruster: a centre fin near the tail and two toed-in, canted side fins.
+  const z = sideAt(0.29, 0.032);
+  return [
+    [tail + 0.128, 0, 0, 0, 0.105, 0.112],
+    [tail + 0.29, z, 0.07, -0.11, 0.11, 0.115],
+    [tail + 0.29, -z, -0.07, 0.11, 0.11, 0.115],
+  ];
+}
+
 type Limb = { mesh: THREE.Mesh; radius: number };
 
 export class Surfer {
   readonly root = new THREE.Group();
   readonly board: THREE.Mesh;
+  private shape: BoardShape;
+  private readonly boardMaterial: THREE.MeshPhysicalMaterial;
+  private readonly finMaterial: THREE.MeshStandardMaterial;
+  /** Geometry and paint that belong to the current board, replaced on a board change. */
+  private boardParts: { dispose(): void }[] = [];
   private readonly rider = new THREE.Group();
   private readonly materials: THREE.Material[] = [];
   private readonly geometries: THREE.BufferGeometry[] = [];
-  private readonly textures: THREE.Texture[] = [];
   private readonly limbs: Record<string, Limb> = {};
   private readonly joints: Record<string, THREE.Mesh> = {};
   private readonly torso: THREE.Mesh;
@@ -212,22 +275,11 @@ export class Surfer {
   private readonly b = new THREE.Vector3();
   private readonly up = new THREE.Vector3(0, 1, 0);
 
-  constructor() {
-    // Fresh glass: glossy and a touch reflective.
-    // Glassed carbon and white deck under a glossy clear coat.
-    const paint = boardTexture();
-    if (paint) this.textures.push(paint);
-    const boardMaterial = this.track(
-      new THREE.MeshPhysicalMaterial({
-        map: paint,
-        color: paint ? '#ffffff' : PALETTE.board,
-        roughness: 0.32,
-        metalness: 0.05,
-        clearcoat: 1,
-        clearcoatRoughness: 0.12,
-      }),
+  constructor(shape: BoardShape = boardById(DEFAULT_BOARD).shape) {
+    this.boardMaterial = this.track(
+      new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.32, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.12 }),
     );
-    const finMaterial = this.track(new THREE.MeshStandardMaterial({ color: PALETTE.fin, roughness: 0.25, transparent: true, opacity: 0.88 }));
+    this.finMaterial = this.track(new THREE.MeshStandardMaterial({ color: PALETTE.fin, roughness: 0.25, transparent: true, opacity: 0.88 }));
     // Full-length black steamer with fluoro and graphite panels.
     const suit = this.track(new THREE.MeshStandardMaterial({ color: PALETTE.wetsuit, roughness: 0.42, metalness: 0.05 }));
     const accent = this.track(new THREE.MeshStandardMaterial({ color: PALETTE.wetsuitAccent, roughness: 0.4, emissive: PALETTE.wetsuitAccent, emissiveIntensity: 0.12 }));
@@ -235,21 +287,10 @@ export class Surfer {
     const skin = this.track(new THREE.MeshStandardMaterial({ color: PALETTE.skin, roughness: 0.62 }));
     const hair = this.track(new THREE.MeshStandardMaterial({ color: PALETTE.hair, roughness: 0.7, flatShading: true }));
 
-    this.board = new THREE.Mesh(this.geo(boardGeometry()), boardMaterial);
+    this.board = new THREE.Mesh(undefined, this.boardMaterial);
     this.board.castShadow = false;
-    // Thruster set: a centre fin near the tail and two toed-in, canted side fins.
-    const centreFin = this.geo(finGeometry(0.105, 0.112));
-    const sideFin = this.geo(finGeometry(0.11, 0.115));
-    for (const [x, z, toe, cant, geometry] of [
-      [-0.76, 0, 0, 0, centreFin],
-      [-0.6, 0.152, 0.07, -0.11, sideFin],
-      [-0.6, -0.152, -0.07, 0.11, sideFin],
-    ] as const) {
-      const mesh = new THREE.Mesh(geometry, finMaterial);
-      mesh.position.set(x, 0.022, z);
-      mesh.rotation.set(cant, toe, 0);
-      this.board.add(mesh);
-    }
+    this.shape = shape;
+    this.setBoard(shape);
     this.root.add(this.board);
     this.root.add(this.rider);
 
@@ -346,6 +387,29 @@ export class Surfer {
     this.rider.add(this.head);
   }
 
+  /** Swaps in another board: new outline, fins and paint. The rider's stance follows its length. */
+  setBoard(shape: BoardShape) {
+    this.shape = shape;
+    for (const part of this.boardParts) part.dispose();
+    this.boardParts = [];
+    for (const fin of [...this.board.children]) this.board.remove(fin);
+    this.board.geometry.dispose();
+    this.board.geometry = boardGeometry(shape);
+    const paint = boardTexture(shape);
+    this.boardMaterial.map = paint;
+    this.boardMaterial.color.set(paint ? '#ffffff' : PALETTE.board);
+    this.boardMaterial.needsUpdate = true;
+    if (paint) this.boardParts.push(paint);
+    for (const [x, z, toe, cant, base, depth] of finLayout(shape)) {
+      const finGeo = finGeometry(base, depth);
+      this.boardParts.push(finGeo);
+      const mesh = new THREE.Mesh(finGeo, this.finMaterial);
+      mesh.position.set(x, 0.022, z);
+      mesh.rotation.set(cant, toe, 0);
+      this.board.add(mesh);
+    }
+  }
+
   private track<T extends THREE.Material>(material: T): T {
     this.materials.push(material);
     return material;
@@ -405,8 +469,10 @@ export class Surfer {
     // Feet planted on the deck: back foot on the tail pad over the fins, front foot just ahead of centre.
     // The sole sits on the deck surface, so the feet never sink into the board.
     const FOOT_HALF_HEIGHT = 0.04;
-    const frontFoot = new THREE.Vector3(0.2, deckHeight(0.2) + FOOT_HALF_HEIGHT, 0.0);
-    const backFoot = new THREE.Vector3(-0.56, deckHeight(-0.56) + FOOT_HALF_HEIGHT, 0.0);
+    const shape = this.shape;
+    const feet = stance(shape);
+    const frontFoot = new THREE.Vector3(feet.front, deckHeight(shape, feet.front) + FOOT_HALF_HEIGHT, 0.0);
+    const backFoot = new THREE.Vector3(feet.back, deckHeight(shape, feet.back) + FOOT_HALF_HEIGHT, 0.0);
     // The body balances over gravity by leaning about the point between the feet.
     const pivot = new THREE.Vector3((frontFoot.x + backFoot.x) / 2, (frontFoot.y + backFoot.y) / 2, 0);
     const q = this.balanceQuat;
@@ -414,7 +480,7 @@ export class Surfer {
 
     const hipHeight = lerp(0.9, 0.62, compress) - grabDepth * 0.16 + sway;
     // Hips shift over the toe or heel rail with the lean, and slightly toward the front foot.
-    const hips = leanPoint(new THREE.Vector3(-0.17 + p.turn * 0.02, hipHeight, lean * 0.16 + 0.05));
+    const hips = leanPoint(new THREE.Vector3(pivot.x + 0.01 + p.turn * 0.02, hipHeight, lean * 0.16 + 0.05));
     const hipAxis = new THREE.Vector3(0.09, 0, 0).applyQuaternion(q);
     const frontHip = hips.clone().add(hipAxis);
     const backHip = hips.clone().sub(hipAxis);
@@ -443,7 +509,8 @@ export class Surfer {
     let backHand = backShoulder.clone().add(reach(-0.46, -0.2 - balance + lift, 0.16 + lean * 0.1));
     if (p.grab) {
       // The grabbing hand holds the toe rail, which stays put in board space.
-      frontHand = new THREE.Vector3(-0.05, deckHeight(-0.05) + 0.02, 0.22);
+      const railX = pivot.x + 0.13;
+      frontHand = new THREE.Vector3(railX, deckHeight(shape, railX) + 0.02, Math.min(0.22, boardHalfWidth(shape, railX / shape.length + 0.5) - 0.02));
       backHand = backShoulder.clone().add(reach(-0.42, 0.1, 0.12));
     }
     if (tumble > 0) {
@@ -490,8 +557,9 @@ export class Surfer {
   }
 
   dispose() {
+    for (const part of this.boardParts) part.dispose();
+    this.board.geometry.dispose();
     for (const geometry of this.geometries) geometry.dispose();
     for (const material of this.materials) material.dispose();
-    for (const texture of this.textures) texture.dispose();
   }
 }

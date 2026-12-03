@@ -258,6 +258,10 @@ const OCEAN_SWELLS = /* glsl */ `
 uniform float uTime;
 uniform vec4 uCalm;
 uniform float uCamX;
+// Waterline: (distance at the start of the bay, how far the bay bends in, wobble). Matches shoreline() in scenery.ts.
+uniform vec3 uShore;
+// Swell size for the spot (0 is a flat pool).
+uniform float uSwell;
 // direction (xz), wavelength, amplitude
 const vec4 W0 = vec4(0.08, 1.0, 96.0, 0.62);
 const vec4 W1 = vec4(-0.28, 1.0, 58.0, 0.34);
@@ -273,7 +277,7 @@ void swell(vec4 w, vec2 p, inout float h, inout vec2 grad) {
 }
 float shoreline(float x) {
   float ahead = x - uCamX;
-  return 128.0 - 112.0 * smoothstep(120.0, 720.0, ahead) + sin(x / 90.0) * 6.0;
+  return uShore.x - uShore.y * smoothstep(120.0, 720.0, ahead) + sin(x / 90.0) * uShore.z;
 }
 `;
 
@@ -295,6 +299,8 @@ void main() {
   swell(W1, p, h, grad);
   swell(W2, p, h, grad);
   swell(W3, p, h, grad);
+  h *= uSwell;
+  grad *= uSwell;
   world.y += h * calm;
   vNormal = normalize(vec3(-grad.x * calm, 1.0, -grad.y * calm));
   vCrest = h * calm;

@@ -7,6 +7,7 @@
 //
 // In the air the board and rider fly together as one ballistic body with a full orientation.
 
+import { boardById, DEFAULT_BOARD, type Handling } from './boards.ts';
 import { AIR, RIDE, WIPEOUT } from './config.ts';
 import type { AirSummary, SimEvent } from './events.ts';
 import { pitchAxis, steerAxis, type InputState } from './input.ts';
@@ -14,7 +15,7 @@ import {
   angleBetween, approach, clamp, damp, dot3, lerp, len3, mulQuat, normalize3, normalizeQuat, quat,
   quatFromAxisAngle, quatFromBasis, rotate3, saturate, slerpQuat, smoothstep, TAU, vec3, wrapAngle, type Quat, type Vec3,
 } from './mathx.ts';
-import { columnAt, createColumn, createSample, heightInColumn, sampleFace, sigmaInColumn, type WaveSample } from './wave.ts';
+import { columnAt, createColumn, createSample, heightInColumn, sampleFace, sigmaInColumn, waveSpot, type WaveSample } from './wave.ts';
 
 export type RiderMode = 'riding' | 'air' | 'wipeout';
 
@@ -67,6 +68,8 @@ export interface Rider {
   whitewater: number;
   flatsTime: number;
   invulnerable: number;
+  /** The board under the rider scales the riding and air tuning. */
+  handling: Handling;
   // Shared world-space result for rendering, camera and particles
   position: Vec3;
   orientation: Quat;
@@ -112,6 +115,7 @@ export function createRider(): Rider {
     whitewater: 0,
     flatsTime: 0,
     invulnerable: 0,
+    handling: { ...boardById(DEFAULT_BOARD).handling },
     position: vec3(),
     orientation: quat(),
     sample: createSample(),
@@ -189,8 +193,9 @@ function startWipeout(rider: Rider, reason: string, events: SimEvent[]) {
   events.push({ type: 'wipeout', reason });
 }
 
-function launch(rider: Rider, kind: 'lip' | 'hop', pop: number, events: SimEvent[]) {
+function launch(rider: Rider, kind: 'lip' | 'hop', popAmount: number, events: SimEvent[]) {
   const sample = rider.sample;
+  const pop = popAmount * rider.handling.pop;
   const n = sample.normal;
   const along = Math.cos(rider.travel) * rider.speed;
   const climb = Math.sin(rider.travel) * rider.speed;
@@ -230,6 +235,7 @@ function launch(rider: Rider, kind: 'lip' | 'hop', pop: number, events: SimEvent
 function stepRiding(rider: Rider, input: InputState, curlX: number, dt: number, events: SimEvent[]) {
   const sample = sampleFace(rider.x, rider.sigma, curlX, rider.sample);
   const column = sample.column;
+  const board = rider.handling;
   const steer = steerAxis(input);
   const compressed = input.up && !input.down;
   const stalling = input.down && !input.up;
@@ -238,7 +244,7 @@ function stepRiding(rider: Rider, input: InputState, curlX: number, dt: number, 
 
   // Steering: the board's turn rate eases toward the input, faster at low speed.
   const speed01 = saturate(rider.speed / RIDE.turnSpeedRef);
-  let turnMax = lerp(RIDE.turnRateSlow, RIDE.turnRateFast, speed01);
+  let turnMax = lerp(RIDE.turnRateSlow, RIDE.turnRateFast, speed01) * board.turn;
   if (compressed) turnMax *= RIDE.compressTurn;
   if (stalling) turnMax *= RIDE.stallTurn;
   rider.turnRate += (steer * turnMax - rider.turnRate) * damp(RIDE.turnResponse, dt);
@@ -265,9 +271,9 @@ function stepRiding(rider: Rider, input: InputState, curlX: number, dt: number, 
   rider.speed = Math.hypot(along, climb);
   rider.travel = Math.atan2(climb, along);
 
-  const power = column.power * facePower(rider.sigma);
+  const power = column.power * facePower(rider.sigma) * waveSpot().power * board.thrust;
   const thrust = (power * RIDE.thrust * (compressed ? RIDE.compressThrust : 1)) / Math.max(rider.speed, RIDE.thrustFloor);
-  let drag = (RIDE.dragLinear * rider.speed + RIDE.dragQuadratic * rider.speed * rider.speed) * (compressed ? RIDE.compressDrag : 1);
+  let drag = (RIDE.dragLinear * rider.speed + RIDE.dragQuadratic * rider.speed * rider.speed) * (compressed ? RIDE.compressDrag : 1) * board.drag;
   if (stalling) drag += RIDE.stallDrag * (rider.speed / 12);
   if (inWhitewater) drag += RIDE.whitewaterDrag * (rider.speed / 6);
   if (rider.sigma < -0.12) drag += 0.25 * rider.speed;
@@ -276,7 +282,7 @@ function stepRiding(rider: Rider, input: InputState, curlX: number, dt: number, 
   // Fins and rail pull the travel direction toward the board heading; slip scrubs speed.
   let slip = wrapAngle(rider.heading - rider.travel);
   const reversed = Math.abs(slip) > Math.PI / 2;
-  let grip = RIDE.grip * (compressed ? RIDE.compressGrip : 1) * (1 - RIDE.lipGripLoss * smoothstep(0.82, 1, rider.sigma));
+  let grip = RIDE.grip * board.grip * (compressed ? RIDE.compressGrip : 1) * (1 - RIDE.lipGripLoss * smoothstep(0.82, 1, rider.sigma));
   if (inWhitewater) grip *= 0.6;
   if (reversed) {
     // Sliding backwards: swing the board around rather than reversing the rider.
@@ -286,10 +292,10 @@ function stepRiding(rider: Rider, input: InputState, curlX: number, dt: number, 
   }
   if (rider.speed < 1.5) rider.travel = rider.heading;
   else rider.travel = wrapAngle(rider.travel + slip * damp(grip, dt));
-  const scrub = RIDE.scrub * (compressed ? RIDE.compressScrub : 1) * Math.min(Math.abs(slip), 1.2);
+  const scrub = RIDE.scrub * board.scrub * (compressed ? RIDE.compressScrub : 1) * Math.min(Math.abs(slip), 1.2);
   rider.speed -= scrub * rider.speed * dt;
   rider.slip = slip;
-  rider.speed = clamp(rider.speed, RIDE.minSpeed, RIDE.maxSpeed);
+  rider.speed = clamp(rider.speed, RIDE.minSpeed, RIDE.maxSpeed * board.maxSpeed);
 
   // Integrate position in wave-local coordinates.
   along = Math.cos(rider.travel) * rider.speed;
@@ -365,16 +371,18 @@ function stepAir(rider: Rider, input: InputState, curlX: number, dt: number, eve
   rider.compress += ((input.grab ? 1 : 0.35) - rider.compress) * damp(8, dt);
   rider.crouch += (0 - rider.crouch) * damp(8, dt);
   rider.spray = 0;
-  const rotationScale = input.grab ? AIR.grabRotation : 1;
+  const rotationScale = (input.grab ? AIR.grabRotation : 1) * rider.handling.spin;
+  const spinMax = AIR.spinMax * rider.handling.spin;
+  const flipMax = AIR.flipMax * rider.handling.spin;
 
   // Player rotation: acceleration while held, damping when released. Angles are tracked
   // continuously, so alternating inputs cancel instead of adding up to a spin.
   const steer = steerAxis(input);
-  if (steer !== 0) rider.spinRate = clamp(rider.spinRate + steer * AIR.spinAccel * rotationScale * dt, -AIR.spinMax, AIR.spinMax);
+  if (steer !== 0) rider.spinRate = clamp(rider.spinRate + steer * AIR.spinAccel * rotationScale * dt, -spinMax, spinMax);
   else rider.spinRate *= Math.exp(-AIR.spinDamping * dt);
   const pitch = pitchAxis(input);
   // W pitches the nose down (front flip), S pitches it up (back flip). Positive flip is nose up.
-  if (pitch !== 0) rider.flipRate = clamp(rider.flipRate - pitch * AIR.flipAccel * rotationScale * dt, -AIR.flipMax, AIR.flipMax);
+  if (pitch !== 0) rider.flipRate = clamp(rider.flipRate - pitch * AIR.flipAccel * rotationScale * dt, -flipMax, flipMax);
   else rider.flipRate *= Math.exp(-AIR.flipDamping * dt);
   rider.spin += rider.spinRate * dt;
   rider.flip += rider.flipRate * dt;
@@ -476,7 +484,7 @@ function land(rider: Rider, curlX: number, events: SimEvent[]) {
   rider.mode = 'riding';
   rider.x = rider.position.x;
   rider.sigma = sigma;
-  rider.speed = clamp(tangentSpeed * (quality === 'clean' ? AIR.cleanKeep : AIR.sketchyKeep), RIDE.minSpeed + 3, RIDE.maxSpeed);
+  rider.speed = clamp(tangentSpeed * (quality === 'clean' ? AIR.cleanKeep : AIR.sketchyKeep), RIDE.minSpeed + 3, RIDE.maxSpeed * rider.handling.maxSpeed);
   rider.travel = travel;
   rider.heading = switchLanding ? travel : quality === 'clean' ? boardAngle : lerp(travel, travel + wrapAngle(boardAngle - travel), 0.5);
   rider.turnRate = 0;

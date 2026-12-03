@@ -1,4 +1,7 @@
-// Personal best and settings, saved under a key unique to BREAKLINE.
+// Personal bests and settings, saved under a key unique to BREAKLINE.
+
+import { DEFAULT_BOARD, isBoardId, type BoardId } from './boards.ts';
+import { DEFAULT_SPOT, isSpotId, SPOTS, type SpotId } from './spots.ts';
 
 export const STORAGE_KEY = 'breakline:v1';
 
@@ -6,7 +9,13 @@ export type Quality = 'auto' | 'high' | 'low';
 
 export interface SaveData {
   version: 1;
+  /** Best score at any spot. */
   best: number;
+  /** Best score per spot. */
+  bests: Partial<Record<SpotId, number>>;
+  spot: SpotId;
+  board: BoardId;
+  obstacles: boolean;
   bestCombo: number;
   bestTrick: { name: string; points: number } | null;
   sessions: number;
@@ -18,6 +27,10 @@ export interface SaveData {
 export const DEFAULT_SAVE: SaveData = {
   version: 1,
   best: 0,
+  bests: {},
+  spot: DEFAULT_SPOT,
+  board: DEFAULT_BOARD,
+  obstacles: true,
   bestCombo: 0,
   bestTrick: null,
   sessions: 0,
@@ -48,9 +61,24 @@ export function loadSave(store: KeyValueStore | null): SaveData {
   }
   if (!isRecord(data) || data.version !== 1) return { ...DEFAULT_SAVE };
   const trick = data.bestTrick;
+  const best = count(data.best);
+  const bests: Partial<Record<SpotId, number>> = {};
+  if (isRecord(data.bests)) {
+    for (const spot of SPOTS) {
+      const value = count(data.bests[spot.id]);
+      if (value > 0) bests[spot.id] = value;
+    }
+  } else if (best > 0) {
+    // Saves from before there were spots: every score so far was set at AquaEdge Island.
+    bests[DEFAULT_SPOT] = best;
+  }
   return {
     version: 1,
-    best: count(data.best),
+    best: Math.max(best, ...SPOTS.map((spot) => bests[spot.id] ?? 0)),
+    bests,
+    spot: isSpotId(data.spot) ? data.spot : DEFAULT_SPOT,
+    board: isBoardId(data.board) ? data.board : DEFAULT_BOARD,
+    obstacles: data.obstacles !== false,
     bestCombo: count(data.bestCombo),
     bestTrick:
       isRecord(trick) && typeof trick.name === 'string' && trick.name.length < 60
@@ -73,18 +101,23 @@ export function writeSave(store: KeyValueStore | null, save: SaveData) {
   }
 }
 
-/** Folds a finished session into the save. Returns the new save and whether it set a best. */
+export const spotBest = (save: SaveData, spot: SpotId) => save.bests[spot] ?? 0;
+
+/** Folds a finished session at a spot into the save. Returns the new save and whether it set that spot's best. */
 export function recordSession(
   save: SaveData,
   result: { score: number; biggestCombo: number; bestTrick: { name: string; points: number } | null },
+  spot: SpotId = DEFAULT_SPOT,
 ) {
-  const newBest = result.score > save.best;
+  const previous = spotBest(save, spot);
+  const newBest = result.score > previous;
   const trick =
     result.bestTrick && (!save.bestTrick || result.bestTrick.points > save.bestTrick.points) ? result.bestTrick : save.bestTrick;
   return {
     save: {
       ...save,
       best: Math.max(save.best, result.score),
+      bests: { ...save.bests, [spot]: Math.max(previous, result.score) },
       bestCombo: Math.max(save.bestCombo, result.biggestCombo),
       bestTrick: trick,
       sessions: save.sessions + 1,

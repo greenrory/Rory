@@ -1,14 +1,17 @@
 // Owns the WebGL renderer and scene. Reads interpolated simulation state each frame and draws it.
 
 import * as THREE from 'three';
+import type { BoardShape } from '../game/boards.ts';
 import { RENDER } from '../game/config.ts';
 import type { Quat, Vec3 } from '../game/mathx.ts';
-import { columnAt, createColumn, heightInColumn } from '../game/wave.ts';
+import type { Obstacle } from '../game/obstacles.ts';
+import { columnAt, createColumn, heightInColumn, waveSpot } from '../game/wave.ts';
 import { ChaseCamera, type CameraTarget } from './camera.ts';
 import { Spray, Wake, type Emit } from './effects.ts';
-import { PALETTE, SUN_DIRECTION } from './palette.ts';
+import { ObstacleView } from './obstacles.ts';
 import { Scenery } from './scenery.ts';
 import { WATER_FRAGMENT, WATER_VERTEX } from './shaders.ts';
+import type { SpotTheme } from './spotThemes.ts';
 import { Surfer, type SurferPose } from './surfer.ts';
 import { WaveMesh } from './waveMesh.ts';
 
@@ -30,12 +33,13 @@ export interface FrameState {
   /** Surface normal under the board while riding. */
   normal: Vec3;
   whitewater: boolean;
+  obstacles: readonly Obstacle[];
 }
 
-const FOG_DENSITY = 0.0011;
-export const OCEAN_HAZE = 0.00072;
 /** Where the main wave mesh lives, relative to the curl; the open ocean stays calm there. */
 const WAVE_BOX = { uMin: RENDER.waveUMin - 6, uMax: RENDER.waveUMax + 6, zMin: -112, zMax: 86 };
+/** The reference wave height the camera framing was tuned for. */
+const CAMERA_REFERENCE_HEIGHT = 4.3;
 
 export class GameView {
   readonly renderer: THREE.WebGLRenderer;
@@ -43,8 +47,12 @@ export class GameView {
   private readonly chase: ChaseCamera;
   private readonly water: THREE.ShaderMaterial;
   private wave: WaveMesh;
-  private readonly scenery: Scenery;
-  private readonly surfer = new Surfer();
+  private scenery: Scenery;
+  private readonly surfer: Surfer;
+  private readonly obstacles = new ObstacleView();
+  private readonly fog: THREE.FogExp2;
+  private readonly sunDirection = new THREE.Vector3();
+  private readonly waveBox = { ...WAVE_BOX };
   private spray: Spray;
   private readonly wake = new Wake();
   private readonly column = createColumn();
@@ -57,8 +65,9 @@ export class GameView {
   private lipTimer = 0;
   private boilTimer = 0;
 
-  constructor(canvas: HTMLCanvasElement, quality: RenderQuality) {
+  constructor(canvas: HTMLCanvasElement, quality: RenderQuality, theme: SpotTheme, board: BoardShape) {
     this.quality = quality;
+    this.surfer = new Surfer(board);
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: RENDER[quality].antialias,
@@ -68,13 +77,12 @@ export class GameView {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
-    this.renderer.setClearColor(PALETTE.fog);
 
-    const sunDirection = new THREE.Vector3(SUN_DIRECTION.x, SUN_DIRECTION.y, SUN_DIRECTION.z).normalize();
-    this.scene.fog = new THREE.FogExp2(PALETTE.fog, FOG_DENSITY);
-    this.hemisphere = new THREE.HemisphereLight('#cfe6f0', '#2f6f78', 1.5);
-    this.sun = new THREE.DirectionalLight(PALETTE.sun, 2.2);
-    this.sun.position.copy(sunDirection).multiplyScalar(100);
+    const sunDirection = this.sunDirection;
+    this.fog = new THREE.FogExp2('#ffffff', 0.001);
+    this.scene.fog = this.fog;
+    this.hemisphere = new THREE.HemisphereLight('#ffffff', '#ffffff', 1.5);
+    this.sun = new THREE.DirectionalLight('#ffffff', 2.2);
     const fill = new THREE.DirectionalLight('#9fd8e6', 0.7);
     fill.position.set(-0.3, 0.6, 1).multiplyScalar(100);
     this.scene.add(this.hemisphere, this.sun, fill);
@@ -85,28 +93,81 @@ export class GameView {
       side: THREE.DoubleSide,
       uniforms: {
         uSunDir: { value: sunDirection },
-        uSunColor: { value: new THREE.Color(PALETTE.sun) },
-        uSkyTop: { value: new THREE.Color(PALETTE.skyTop) },
-        uHorizon: { value: new THREE.Color(PALETTE.horizon) },
-        uDeep: { value: new THREE.Color(PALETTE.waterDeep) },
-        uMid: { value: new THREE.Color(PALETTE.waterMid) },
-        uLip: { value: new THREE.Color(PALETTE.waterLip) },
-        uFoam: { value: new THREE.Color(PALETTE.foam) },
-        uFog: { value: new THREE.Color(PALETTE.fog) },
-        uFogDensity: { value: FOG_DENSITY },
+        uSunColor: { value: new THREE.Color() },
+        uSkyTop: { value: new THREE.Color() },
+        uHorizon: { value: new THREE.Color() },
+        uDeep: { value: new THREE.Color() },
+        uMid: { value: new THREE.Color() },
+        uLip: { value: new THREE.Color() },
+        uFoam: { value: new THREE.Color() },
+        uFog: { value: new THREE.Color() },
+        uFogDensity: { value: 0.001 },
         uTime: { value: 0 },
         uDetail: { value: quality === 'high' ? 1 : 0.6 },
-        uOceanNear: { value: new THREE.Color(PALETTE.oceanNear) },
-        uOceanDeep: { value: new THREE.Color(PALETTE.oceanDeep) },
-        uHaze: { value: OCEAN_HAZE },
+        uOceanNear: { value: new THREE.Color() },
+        uOceanDeep: { value: new THREE.Color() },
+        uHaze: { value: 0.0007 },
       },
     });
 
-    this.scenery = new Scenery(sunDirection, quality);
+    this.applyTheme(theme);
+    this.scenery = new Scenery(theme, sunDirection, quality);
     this.wave = new WaveMesh(this.water, quality);
     this.spray = new Spray(RENDER[quality].particles);
     this.chase = new ChaseCamera(1);
-    this.scene.add(this.scenery.group, this.wave.body, this.wave.curl, this.surfer.root, this.spray.points, this.wake.mesh);
+    this.scene.add(this.scenery.group, this.wave.body, this.wave.curl, this.surfer.root, this.spray.points, this.wake.mesh, this.obstacles.group);
+    this.fitToWave();
+  }
+
+  /** Light, fog and water colours for a spot. */
+  private applyTheme(theme: SpotTheme) {
+    const sun = theme.sunDirection;
+    this.sunDirection.set(sun.x, sun.y, sun.z).normalize();
+    this.renderer.setClearColor(theme.fog);
+    this.fog.color.set(theme.fog);
+    this.fog.density = theme.fogDensity;
+    this.hemisphere.color.set(theme.hemisphere.sky);
+    this.hemisphere.groundColor.set(theme.hemisphere.ground);
+    this.hemisphere.intensity = theme.hemisphere.intensity;
+    this.sun.color.set(theme.sky.sun);
+    this.sun.intensity = theme.sunIntensity;
+    this.sun.position.copy(this.sunDirection).multiplyScalar(100);
+    const u = this.water.uniforms;
+    (u.uSunColor.value as THREE.Color).set(theme.sky.sun);
+    (u.uSkyTop.value as THREE.Color).set(theme.sky.top);
+    (u.uHorizon.value as THREE.Color).set(theme.sky.horizon);
+    (u.uDeep.value as THREE.Color).set(theme.water.deep);
+    (u.uMid.value as THREE.Color).set(theme.water.mid);
+    (u.uLip.value as THREE.Color).set(theme.water.lip);
+    (u.uFoam.value as THREE.Color).set(theme.water.foam);
+    (u.uFog.value as THREE.Color).set(theme.fog);
+    u.uFogDensity.value = theme.fogDensity;
+    (u.uOceanNear.value as THREE.Color).set(theme.ocean.near);
+    (u.uOceanDeep.value as THREE.Color).set(theme.ocean.deep);
+    u.uHaze.value = theme.haze;
+  }
+
+  /** Frames the camera and the calm-ocean box to the current wave size. */
+  private fitToWave() {
+    const height = waveSpot().baseHeight;
+    this.waveBox.zMin = -Math.max(112, height * 20 + 14);
+    this.chase.setScale(Math.min(1.5, Math.max(0.8, Math.sqrt(height / CAMERA_REFERENCE_HEIGHT))));
+  }
+
+  /** Moves the scene to another spot: new coast, light and water. Call after the world's spot changes. */
+  setSpot(theme: SpotTheme) {
+    this.applyTheme(theme);
+    this.scene.remove(this.scenery.group);
+    this.scenery.dispose();
+    this.scenery = new Scenery(theme, this.sunDirection, this.quality);
+    this.scene.add(this.scenery.group);
+    this.obstacles.clear();
+    this.fitToWave();
+    this.resetEffects();
+  }
+
+  setBoard(shape: BoardShape) {
+    this.surfer.setBoard(shape);
   }
 
   get camera() {
@@ -180,7 +241,8 @@ export class GameView {
       wipeout: frame.mode === 'wipeout',
     };
     this.chase.update(target, dt, this.surfaceAt, frame.time);
-    this.scenery.update(this.chase.camera.position.x, this.chase.camera.position.z, frame.curlX, WAVE_BOX, frame.time);
+    this.obstacles.update(frame.obstacles, frame.curlX, frame.time, this.chase.camera.position);
+    this.scenery.update(this.chase.camera.position.x, this.chase.camera.position.z, frame.curlX, this.waveBox, frame.time);
     this.renderer.render(this.scene, this.chase.camera);
   }
 
@@ -227,7 +289,7 @@ export class GameView {
       const u = 0.5 + 70 * r * r;
       const x = frame.curlX + u;
       const column = columnAt(x, frame.curlX, this.column);
-      if (column.height < 2) continue;
+      if (column.height < waveSpot().baseHeight * 0.45) continue;
       const strength = 0.45 + column.throwAmount;
       this.spray.emit({
         x,
@@ -275,6 +337,7 @@ export class GameView {
     this.spray.dispose();
     this.wake.dispose();
     this.surfer.dispose();
+    this.obstacles.dispose();
     this.scenery.dispose();
     this.water.dispose();
     this.renderer.dispose();

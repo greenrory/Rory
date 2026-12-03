@@ -1,11 +1,15 @@
 // The whole simulation: wave, rider, maneuver detection, combo and the 90-second session.
 // Pure TypeScript with no browser or Three.js dependencies, stepped at a fixed rate.
 
+import { boardById, DEFAULT_BOARD, type BoardId } from './boards.ts';
 import { RIDE, SESSION, SIM, WAVE } from './config.ts';
 import type { SimEvent } from './events.ts';
 import { createInput, type InputState } from './input.ts';
-import { clamp, wrapAngle } from './mathx.ts';
-import { createRider, placeRider, stepRider, type Rider } from './rider.ts';
+import { clamp, rng, wrapAngle } from './mathx.ts';
+import { clearAround, createObstacleField, resetObstacles, stepObstacles, type ObstacleField } from './obstacles.ts';
+import { createRider, forceWipeout, placeRider, stepRider, type Rider } from './rider.ts';
+import { DEFAULT_SPOT, OBSTACLE_KINDS, spotById, type SpotId } from './spots.ts';
+import { setWaveSpot, waveSpot } from './wave.ts';
 import { award, bankProgress, createCombo, lose, multiplier, pendingValue, resetCombo, bank, tickCombo, type ComboState } from './scoring.ts';
 import { airAward, createDetector, detectRiding, interruptTurns, resetDetector, type Detector } from './tricks.ts';
 import type { TrickAward } from './scoring.ts';
@@ -21,6 +25,9 @@ export interface SessionResult {
 }
 
 export interface World {
+  spot: SpotId;
+  board: BoardId;
+  obstacles: ObstacleField;
   phase: Phase;
   time: number;
   curlX: number;
@@ -44,12 +51,34 @@ export const START_U = 16;
 export const START_SIGMA = 0.5;
 export const START_SPEED = 11;
 
-export function createWorld(): World {
+export interface WorldOptions {
+  spot?: SpotId;
+  board?: BoardId;
+  obstacles?: boolean;
+  /** Seed for obstacle placement. */
+  seed?: number;
+}
+
+/** The spot whose wave is loaded into the shared wave model. */
+let loadedSpot: SpotId | null = null;
+
+function loadSpot(spot: SpotId) {
+  if (loadedSpot === spot) return;
+  setWaveSpot(spotById(spot).wave);
+  loadedSpot = spot;
+}
+
+export function createWorld(options: WorldOptions = {}): World {
+  const spot = options.spot ?? DEFAULT_SPOT;
+  loadSpot(spot);
   const world: World = {
+    spot,
+    board: options.board ?? DEFAULT_BOARD,
+    obstacles: createObstacleField(rng(options.seed ?? 20260512)),
     phase: 'menu',
     time: 0,
     curlX: 0,
-    curlSpeed: WAVE.peelSpeed,
+    curlSpeed: waveSpot().peelSpeed,
     countdown: 0,
     timeLeft: SESSION.length,
     finishTimer: 0,
@@ -63,13 +92,18 @@ export function createWorld(): World {
     autopilot: createInput(),
     rideTime: 0,
   };
+  world.rider.handling = { ...boardById(world.board).handling };
+  world.obstacles.kinds = spotById(spot).obstacles;
+  world.obstacles.enabled = options.obstacles ?? false;
   placeStart(world);
   return world;
 }
 
 function placeStart(world: World) {
+  loadSpot(world.spot);
   world.curlX = 0;
-  world.curlSpeed = WAVE.peelSpeed;
+  world.curlSpeed = waveSpot().peelSpeed;
+  resetObstacles(world.obstacles);
   placeRider(world.rider, START_U, START_SIGMA, START_SPEED, -0.05, world.curlX);
   world.rider.invulnerable = 1;
 }
@@ -91,6 +125,23 @@ export function startSession(world: World) {
   world.events.push({ type: 'countdown', beat: 3 });
 }
 
+/** Moves to another spot. The rider goes back to the start line in the menu. */
+export function setSpot(world: World, spot: SpotId) {
+  world.spot = spot;
+  world.obstacles.kinds = spotById(spot).obstacles;
+  showMenu(world);
+}
+
+export function setBoard(world: World, board: BoardId) {
+  world.board = board;
+  world.rider.handling = { ...boardById(board).handling };
+}
+
+export function setObstaclesEnabled(world: World, enabled: boolean) {
+  world.obstacles.enabled = enabled;
+  if (!enabled) resetObstacles(world.obstacles);
+}
+
 /** Returns to the attract loop behind the start screen. */
 export function showMenu(world: World) {
   world.phase = 'menu';
@@ -110,12 +161,15 @@ function autopilot(world: World): InputState {
   const u = rider.x - world.curlX;
   let target = 0.55 * Math.sin(world.time * 1.25) + (0.55 - rider.sigma) * 1.4;
   if (u < 9) target = -0.15;
-  if (u > 60) target = Math.PI * 0.9 * Math.sign(target || 1);
+  // Stay off the lip so the demo never launches by accident on small waves.
+  if (rider.sigma > 0.7) target = -0.6;
   const error = wrapAngle(target - rider.heading);
   input.left = rider.mode === 'riding' && error > 0.08;
   input.right = rider.mode === 'riding' && error < -0.08;
-  input.up = u < 12 || rider.speed < 10;
-  input.down = false;
+  // Too far ahead: stall and let the curl catch up rather than turning around.
+  const stall = u > 40;
+  input.up = !stall && (u < 12 || rider.speed < 10);
+  input.down = stall;
   input.pop = false;
   input.popTapped = false;
   input.grab = false;
@@ -161,6 +215,7 @@ const awards: TrickAward[] = [];
 
 /** Advances the world by one fixed step. Events accumulate in world.events until drained. */
 export function stepWorld(world: World, playerInput: InputState, dt: number = SIM.dt) {
+  loadSpot(world.spot);
   world.time += dt;
   const input = playerControlled(world.phase) ? playerInput : autopilot(world);
   const rider = world.rider;
@@ -168,17 +223,22 @@ export function stepWorld(world: World, playerInput: InputState, dt: number = SI
   // The curl peels along the beach, hurrying if the rider gets far ahead.
   const lead = rider.x - world.curlX;
   const catchUp = clamp((lead - WAVE.catchUpStart) * WAVE.catchUpRate, 0, WAVE.catchUpMax);
-  world.curlSpeed = WAVE.peelSpeed + (rider.mode === 'wipeout' ? 0 : catchUp);
+  world.curlSpeed = waveSpot().peelSpeed + (rider.mode === 'wipeout' ? 0 : catchUp);
   world.curlX += world.curlSpeed * dt;
 
   const before = world.events.length;
   stepRider(rider, input, world.curlX, dt, world.events);
   if (playerInput.popTapped && playerControlled(world.phase)) playerInput.popTapped = false;
 
+  // Floating obstacles: a hit while riding is a wipeout, clearing one in the air scores.
+  const { hit } = stepObstacles(world.obstacles, rider, world.curlX, dt, scoring(world.phase), awards);
+  if (hit) forceWipeout(rider, `Hit the ${OBSTACLE_KINDS[hit.kind].label.toLowerCase()}`, world.events);
+
   // React to what the rider just did.
   for (let i = before; i < world.events.length; i += 1) {
     const event = world.events[i];
     if (event.type === 'launch') interruptTurns(world.detector);
+    if (event.type === 'recover') clearAround(world.obstacles, rider.x);
     if (event.type === 'land' && scoring(world.phase)) {
       const trick = airAward(world.detector, event.air);
       if (trick) awards.push(trick);

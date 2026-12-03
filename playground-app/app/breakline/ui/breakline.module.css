@@ -17,7 +17,8 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #f2c9a4;
+  /* Deep water until the first frame is drawn (never a pale flash). */
+  background: radial-gradient(120% 90% at 50% 20%, #0d5f73 0%, #072b35 55%, #031a21 100%);
   color: var(--foam);
   font-family: var(--font);
   font-size: 16px;
@@ -1084,5 +1085,498 @@
   .warning[data-danger] {
     animation-duration: 0.01s;
     animation-iteration-count: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ loader */
+
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px var(--gutter);
+  background: radial-gradient(120% 90% at 50% 20%, #0d5f73 0%, #072b35 55%, #031a21 100%);
+  transition: opacity 0.7s ease, visibility 0.7s;
+}
+
+.loader[data-done] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Slow light ripples drifting over the deep water. */
+.loaderGlow {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 30% at 30% 30%, rgba(127, 233, 214, 0.16), transparent 70%),
+    radial-gradient(35% 28% at 70% 60%, rgba(47, 210, 192, 0.12), transparent 70%),
+    radial-gradient(30% 22% at 50% 85%, rgba(255, 122, 89, 0.1), transparent 70%);
+  animation: glowDrift 9s ease-in-out infinite alternate;
+}
+
+.loaderInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 420px);
+}
+
+.loaderWave {
+  width: min(100%, 360px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.35));
+}
+
+.swellFar {
+  animation: roll 5.5s linear infinite;
+}
+
+.swellNear {
+  animation: roll 3.6s linear infinite;
+}
+
+.foamLine {
+  animation: rollShort 2.2s linear infinite;
+}
+
+.curlGroup {
+  transform-box: fill-box;
+  transform-origin: 30% 100%;
+  animation: curlBreathe 2.6s ease-in-out infinite;
+}
+
+.lipLine {
+  stroke-dasharray: 160;
+  animation: lipDraw 2.6s ease-in-out infinite;
+}
+
+.sprayLine {
+  animation: spray 1.1s linear infinite;
+}
+
+.sprayLine2 {
+  animation: spray 1.5s linear infinite;
+}
+
+.loaderSurfer {
+  animation: trim 2.6s ease-in-out infinite;
+}
+
+.loaderWord {
+  position: relative;
+  margin: 6px 0 18px;
+  font-size: clamp(40px, 11vw, 60px);
+  line-height: 0.95;
+  font-weight: 900;
+  font-stretch: 120%;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  background: linear-gradient(100deg, #ffffff 0%, #ffffff 35%, var(--aqua-soft) 50%, #ffffff 65%, #ffffff 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.4s ease-in-out infinite;
+}
+
+.loaderWord::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 8%;
+  bottom: 42%;
+  height: 3px;
+  background: var(--coral);
+  transform: skewX(-20deg) scaleX(0);
+  transform-origin: left;
+  box-shadow: 0 0 12px rgba(255, 122, 89, 0.6);
+  animation: underline 2.4s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+
+.loaderBar {
+  position: relative;
+  width: min(100%, 260px);
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(242, 251, 248, 0.14);
+  overflow: hidden;
+}
+
+.loaderBar span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--aqua), var(--aqua-soft));
+  transform-origin: left;
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.loaderBar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: sheen 1.3s ease-in-out infinite;
+}
+
+.loaderStage {
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--aqua-soft);
+}
+
+@keyframes roll {
+  to {
+    transform: translateX(-160px);
+  }
+}
+
+@keyframes rollShort {
+  to {
+    transform: translateX(-80px);
+  }
+}
+
+@keyframes curlBreathe {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.04, 1.06) translateY(-2px);
+  }
+}
+
+@keyframes lipDraw {
+  0% {
+    stroke-dashoffset: 160;
+  }
+  45%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes spray {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@keyframes trim {
+  0%,
+  100% {
+    transform: translate(112px, 122px) rotate(-8deg);
+  }
+  50% {
+    transform: translate(146px, 96px) rotate(-26deg);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes underline {
+  0% {
+    transform: skewX(-20deg) scaleX(0);
+  }
+  50%,
+  70% {
+    transform: skewX(-20deg) scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: skewX(-20deg) scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes sheen {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@keyframes glowDrift {
+  from {
+    transform: translate(-3%, -2%) scale(1);
+  }
+  to {
+    transform: translate(3%, 2%) scale(1.08);
+  }
+}
+
+/* ------------------------------------------------------------------ spot curtain */
+
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 90% at 50% 30%, rgba(13, 95, 115, 0.96), rgba(4, 26, 33, 0.98));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, visibility 0.18s;
+}
+
+.curtain[data-active] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.curtain p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  text-align: center;
+}
+
+.curtain span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--aqua-soft);
+}
+
+.curtain strong {
+  font-size: clamp(30px, 8vw, 48px);
+  font-weight: 900;
+  font-stretch: 118%;
+  font-style: italic;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------ spot and board pickers */
+
+.picker {
+  margin: 0 0 14px;
+  padding: 12px 12px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(242, 251, 248, 0.04);
+}
+
+.pickerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.pickerHead h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--aqua-soft);
+}
+
+.pickerDots {
+  display: flex;
+  gap: 4px;
+}
+
+.pickerDots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(242, 251, 248, 0.22);
+}
+
+.pickerDots i[data-on] {
+  background: var(--aqua);
+  box-shadow: 0 0 8px rgba(47, 210, 192, 0.7);
+}
+
+.pickerRow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+}
+
+.pickerArrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(242, 251, 248, 0.06);
+  color: var(--foam);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+
+.pickerArrow:hover {
+  border-color: var(--aqua-soft);
+  background: rgba(47, 210, 192, 0.14);
+}
+
+.pickerArrow:active {
+  transform: scale(0.94);
+}
+
+.pickerChoice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.pickerChoice strong {
+  max-width: 100%;
+  font-size: 18px;
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.pickerChoice span {
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--mist);
+  overflow-wrap: anywhere;
+}
+
+.pickerBlurb {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--mist);
+  text-align: center;
+}
+
+.meters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  margin-top: 10px;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.meterBar {
+  display: flex;
+  gap: 3px;
+}
+
+.meterBar i {
+  width: 14px;
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(242, 251, 248, 0.16);
+  transform: skewX(-20deg);
+}
+
+.meterBar i[data-on] {
+  background: var(--aqua);
+}
+
+.chipDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(242, 251, 248, 0.3);
+}
+
+.chipDot[data-on] {
+  background: var(--aqua);
+  box-shadow: 0 0 8px rgba(47, 210, 192, 0.8);
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (max-width: 640px) {
+  .startBody {
+    display: none;
+  }
+
+  .startCard .wordmark {
+    font-size: 36px;
+    margin-bottom: 10px;
+  }
+
+  .picker {
+    margin-bottom: 10px;
+    padding: 10px 10px 8px;
+  }
+
+  .pickerChoice strong {
+    font-size: 16px;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 641px) {
+  .startBody {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loaderGlow,
+  .swellFar,
+  .swellNear,
+  .foamLine,
+  .curlGroup,
+  .lipLine,
+  .sprayLine,
+  .sprayLine2,
+  .loaderWord,
+  .loaderWord::after,
+  .loaderBar::after {
+    animation: none;
+  }
+
+  .loaderSurfer {
+    animation: none;
+    transform: translate(130px, 108px) rotate(-18deg);
+  }
+
+  .loaderWord::after {
+    transform: skewX(-20deg) scaleX(1);
   }
 }
