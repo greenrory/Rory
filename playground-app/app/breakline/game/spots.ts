@@ -1,9 +1,7 @@
 // The surf spots. Each one tunes the shared wave model (size, steepness, speed, power) and names the
 // things that float in its water. Scenery and colours for each spot live in render/spotThemes.ts.
 //
-// Every wave in BREAKLINE peels toward +x. In the chase view that rides as a left (the wave breaks
-// toward the rider's left as they face the beach). Spots that break right are drawn mirrored, so
-// the picture and the steering both read as a right-hander.
+// Every wave in BREAKLINE peels toward +x, so every spot is ridden the same way.
 
 export type SpotId = 'aquaedge' | 'mavericks' | 'pipeline' | 'wedge' | 'isleofpalms' | 'pool';
 
@@ -32,8 +30,6 @@ export interface Spot {
   place: string;
   /** One line for the picker. */
   blurb: string;
-  /** Rights are drawn mirrored. */
-  direction: 'left' | 'right';
   wave: SpotWave;
   /** What floats in the water here when obstacles are on. */
   obstacles: readonly ObstacleKindId[];
@@ -77,8 +73,7 @@ export const SPOTS: readonly Spot[] = [
     id: 'aquaedge',
     name: 'AquaEdge Island',
     place: 'The original break',
-    blurb: 'Warm, punchy left in a palm-lined bay.',
-    direction: 'left',
+    blurb: 'Warm, punchy wave in a palm-lined bay.',
     wave: {
       baseHeight: 4.3, heightVariation: 1, steepBase: 0.55, steepVariation: 1, peelSpeed: 9.2,
       curlRadius: 0.27, pocketSteepBoost: 0.3, backSwellHeight: 0.3, power: 1,
@@ -89,8 +84,7 @@ export const SPOTS: readonly Spot[] = [
     id: 'mavericks',
     name: 'Mavericks',
     place: 'Half Moon Bay, California',
-    blurb: 'Cold, heavy big-wave right off Pillar Point.',
-    direction: 'right',
+    blurb: 'Cold, heavy big wave off Pillar Point.',
     wave: {
       baseHeight: 8.2, heightVariation: 0.75, steepBase: 0.6, steepVariation: 0.7, peelSpeed: 10.6,
       curlRadius: 0.3, pocketSteepBoost: 0.26, backSwellHeight: 0.42, power: 1.12,
@@ -101,8 +95,7 @@ export const SPOTS: readonly Spot[] = [
     id: 'pipeline',
     name: 'Pipeline',
     place: 'North Shore, Oʻahu',
-    blurb: 'Hollow, fast left pitching over shallow reef.',
-    direction: 'left',
+    blurb: 'Hollow and fast, pitching over shallow reef.',
     wave: {
       baseHeight: 5.2, heightVariation: 0.6, steepBase: 0.86, steepVariation: 0.5, peelSpeed: 10.8,
       curlRadius: 0.38, pocketSteepBoost: 0.34, backSwellHeight: 0.3, power: 1.08,
@@ -113,8 +106,7 @@ export const SPOTS: readonly Spot[] = [
     id: 'wedge',
     name: 'The Wedge',
     place: 'Newport Beach, California',
-    blurb: 'Peaky, wedging left bouncing off the jetty.',
-    direction: 'left',
+    blurb: 'Peaky and wedging, bouncing off the jetty.',
     wave: {
       baseHeight: 5.3, heightVariation: 1.7, steepBase: 0.84, steepVariation: 0.8, peelSpeed: 9.8,
       curlRadius: 0.36, pocketSteepBoost: 0.32, backSwellHeight: 0.36, power: 1.04,
@@ -126,7 +118,6 @@ export const SPOTS: readonly Spot[] = [
     name: 'Isle of Palms',
     place: 'The Pier, South Carolina',
     blurb: 'A good day at the pier: fun, rolling beach break.',
-    direction: 'right',
     wave: {
       baseHeight: 2.3, heightVariation: 1.2, steepBase: 0.32, steepVariation: 1, peelSpeed: 7.6,
       curlRadius: 0.2, pocketSteepBoost: 0.22, backSwellHeight: 0.2, power: 0.9,
@@ -138,7 +129,6 @@ export const SPOTS: readonly Spot[] = [
     name: 'Wave Pool',
     place: 'Machine-made',
     blurb: 'The same perfect wave, every time.',
-    direction: 'left',
     wave: {
       baseHeight: 2.8, heightVariation: 0, steepBase: 0.64, steepVariation: 0, peelSpeed: 8.4,
       curlRadius: 0.27, pocketSteepBoost: 0.3, backSwellHeight: 0, power: 1,

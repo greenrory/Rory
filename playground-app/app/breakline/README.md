@@ -37,7 +37,7 @@ All tuning values are in `game/config.ts`.
 | `game/spots.ts`, `game/boards.ts` | The surf spots (wave size, steepness, peel speed, power) and the AquaEdge quiver (handling multipliers and shape numbers). |
 | `game/obstacles.ts` | Optional floating obstacles: spawning, drift, collisions (a wipeout) and clearing them in the air (a hurdle trick). |
 | `render/` | Three.js. It draws interpolated simulation state: the wave mesh (with visual-only surface motion), the surfer, spray, the wake and the chase camera. It also draws the open ocean, whose swell sets roll toward the shore, and the coast, which curves into a bay ahead of the rider. |
-| `render/spotThemes.ts`, `render/obstacles.ts` | How each spot looks (light, water, coast, landmarks) and the obstacle models. Right-handers (Mavericks, Isle of Palms) are drawn mirrored, with steering swapped to match. |
+| `render/spotThemes.ts`, `render/obstacles.ts` | How each spot looks (light, water, coast, landmarks) and the obstacle models. |
 | `client/` | The browser loop, keyboard input, pause on focus loss and synthesized Web Audio. |
 | `ui/` | The React shell: start screen, HUD, pause, results and touch controls. Styles live in one CSS module. |
 
@@ -83,13 +83,13 @@ Each cross-section is a heightfield, so the rideable surface is continuous and n
 
 | Spot | Wave |
 | --- | --- |
-| AquaEdge Island | The original warm, punchy left (smiley floats, sharks and turtles). |
-| Mavericks | Big, cold right with bluffs, the radar dome and rocks (seals, kelp, sharks). |
-| Pipeline | Hollow, fast left in front of green mountains (turtles, coconuts, sharks). |
-| The Wedge | Peaky left off the rock jetty (bodysurfers, gulls, kelp). |
-| Isle of Palms | A good day at the pier: a smaller, rolling right (dolphins, pelicans, buoys). |
+| AquaEdge Island | The original warm, punchy wave (smiley floats, sharks and turtles). |
+| Mavericks | Big, cold wave with bluffs, the radar dome and rocks (seals, kelp, sharks). |
+| Pipeline | Hollow, fast wave in front of green mountains (turtles, coconuts, sharks). |
+| The Wedge | Peaky wave off the rock jetty (bodysurfers, gulls, kelp). |
+| Isle of Palms | A good day at the pier: a smaller, rolling wave (dolphins, pelicans, buoys). |
 | Wave Pool | A perfectly even machine wave with a back wall (rubber ducks, rings, buoys). |
 
-Boards (the AquaEdge quiver): Razor 5'10" (carbon thruster shortboard), Riptide 5'6" (carbon twin-fin swallow-tail fish), Current 7'0" (carbon twin-fin mid-length), Glider 9'0" (PU single-fin longboard) and Big Blue 6'8" (PU step-up for big surf).
+Boards: Razor 5'10" (carbon thruster shortboard), Riptide 5'6" (carbon twin-fin swallow-tail fish), Current 7'0" (carbon twin-fin mid-length), Glider 9'0" (PU single-fin longboard) and Big Blue 6'8" (PU step-up for big surf).
 
 Saved data uses the `localStorage` key `breakline:v1`: the best score at each spot, best combo and trick, the chosen spot and board, the obstacles, sound and quality settings, and whether the first-play controls have been shown. Older saves keep their best as the AquaEdge Island best.

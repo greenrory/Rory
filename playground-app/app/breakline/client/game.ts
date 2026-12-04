@@ -8,7 +8,7 @@ import type { SimEvent } from '../game/events.ts';
 import { clearInput, commandFor, createInput, heldControlFor, setHeld, type Command, type HeldControl } from '../game/input.ts';
 import { advance, createLoop, resetLoop } from '../game/loop.ts';
 import { copyQuat, lerp, quat, slerpQuat, vec3, type Quat, type Vec3 } from '../game/mathx.ts';
-import { spotById, type SpotId } from '../game/spots.ts';
+import type { SpotId } from '../game/spots.ts';
 import {
   createWorld, hudSnapshot, setBoard, setObstaclesEnabled, setSpot, showMenu, startSession, stepWorld,
   type HudSnapshot, type Phase, type SessionResult, type World,
@@ -77,17 +77,12 @@ export class BreaklineGame {
   private lastHud = '';
   private readonly resizeObserver: ResizeObserver;
   private readonly host: HTMLElement;
-  private readonly canvas: HTMLCanvasElement;
-  /** Right-handers are drawn mirrored, so screen left and right swap in the simulation. */
-  private mirrored = false;
   private readyPending = true;
 
   constructor(canvas: HTMLCanvasElement, setup: GameSetup, callbacks: GameCallbacks) {
     this.callbacks = callbacks;
-    this.canvas = canvas;
     this.world = createWorld({ spot: setup.spot, board: setup.board, obstacles: setup.obstacles });
     this.view = new GameView(canvas, setup.quality, SPOT_THEMES[setup.spot], boardById(setup.board).shape);
-    this.applyMirror();
     this.sound.setMuted(setup.muted);
     this.host = canvas.parentElement ?? canvas;
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -163,7 +158,6 @@ export class BreaklineGame {
     clearInput(this.input);
     setSpot(this.world, spot);
     this.view.setSpot(SPOT_THEMES[spot]);
-    this.applyMirror();
     resetLoop(this.loop);
     this.capture(this.current);
     this.capture(this.previous);
@@ -186,19 +180,6 @@ export class BreaklineGame {
     return this.world.spot;
   }
 
-  private applyMirror() {
-    this.mirrored = spotById(this.world.spot).direction === 'right';
-    this.canvas.style.transform = this.mirrored ? 'scaleX(-1)' : '';
-  }
-
-  /** Maps an on-screen direction to the simulation's, which is flipped when the view is mirrored. */
-  private toSim(control: HeldControl): HeldControl {
-    if (!this.mirrored) return control;
-    if (control === 'left') return 'right';
-    if (control === 'right') return 'left';
-    return control;
-  }
-
   setMuted(muted: boolean) {
     this.sound.setMuted(muted);
   }
@@ -212,7 +193,7 @@ export class BreaklineGame {
   setTouch(control: HeldControl, down: boolean) {
     this.sound.unlock();
     if (this.paused) return;
-    setHeld(this.input, this.toSim(control), down);
+    setHeld(this.input, control, down);
   }
 
   /** Read-only view of the simulation, used by the ?debug playtesting hook. */
@@ -257,7 +238,7 @@ export class BreaklineGame {
       if (!playing && event.code === 'Space' && event.target instanceof HTMLButtonElement) return;
       event.preventDefault();
       this.sound.unlock();
-      if (playing && !this.paused) setHeld(this.input, this.toSim(held), true);
+      if (playing && !this.paused) setHeld(this.input, held, true);
       return;
     }
     const command = commandFor(event.code);
@@ -269,7 +250,7 @@ export class BreaklineGame {
 
   private onKeyUp = (event: KeyboardEvent) => {
     const held = heldControlFor(event.code);
-    if (held) setHeld(this.input, this.toSim(held), false);
+    if (held) setHeld(this.input, held, false);
   };
 
   private onBlur = () => {

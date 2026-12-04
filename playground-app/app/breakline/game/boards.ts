@@ -62,7 +62,7 @@ const inches = (value: number) => value * 0.0254;
 export const BOARDS: readonly Board[] = [
   {
     id: 'razor',
-    model: 'AquaEdge Razor',
+    model: 'Razor',
     size: '5\'10"',
     kind: 'Shortboard',
     construction: 'Carbon',
@@ -77,7 +77,7 @@ export const BOARDS: readonly Board[] = [
   },
   {
     id: 'riptide',
-    model: 'AquaEdge Riptide',
+    model: 'Riptide',
     size: '5\'6"',
     kind: 'Fish',
     construction: 'Carbon',
@@ -92,7 +92,7 @@ export const BOARDS: readonly Board[] = [
   },
   {
     id: 'current',
-    model: 'AquaEdge Current',
+    model: 'Current',
     size: '7\'0"',
     kind: 'Mid-length',
     construction: 'Carbon',
@@ -107,7 +107,7 @@ export const BOARDS: readonly Board[] = [
   },
   {
     id: 'glider',
-    model: 'AquaEdge Glider',
+    model: 'Glider',
     size: '9\'0"',
     kind: 'Longboard',
     construction: 'PU',
@@ -122,7 +122,7 @@ export const BOARDS: readonly Board[] = [
   },
   {
     id: 'bigblue',
-    model: 'AquaEdge Big Blue',
+    model: 'Big Blue',
     size: '6\'8"',
     kind: 'Step-up',
     construction: 'PU',

@@ -79,6 +79,21 @@ function chop(x: number, z: number, time: number) {
   );
 }
 
+/**
+ * Motion of the lip line itself. The top of the face, the back of the crest and the throwing curl
+ * all share it, so the curl stays joined to the wave instead of moving on its own.
+ */
+function lipMotion(x: number, time: number, out: { y: number; z: number }) {
+  // Bumps roll along the crest in the peel direction, so the lip visibly moves.
+  const roll = Math.sin(x * 0.16 - time * 2.6) * 0.6 + Math.sin(x * 0.43 - time * 4.1 + 1.3) * 0.4;
+  out.y = chop(x * 1.6, 9, time * 1.4) * 0.12 + roll * 0.26;
+  out.z = Math.sin(x * 0.31 + time * 2.4) * 0.12 + roll * 0.15;
+  return out;
+}
+
+/** Foam along the crest where the lip is throwing (0 behind the curl). */
+const crestFoam = (column: WaveColumn) => (column.u < 0 ? 0 : clamp(column.throwAmount * 1.2, 0, 1) * 0.7);
+
 /** Animated turbulence for broken whitewater (visual only). */
 function churn(x: number, z: number, time: number) {
   return (
@@ -97,6 +112,7 @@ export class WaveMesh {
   private readonly column: WaveColumn = createColumn();
   private readonly sample = createSample();
   private readonly point = vec3();
+  private readonly lip = { y: 0, z: 0 };
 
   constructor(material: THREE.Material, quality: 'high' | 'low') {
     const settings = RENDER[quality];
@@ -132,7 +148,8 @@ export class WaveMesh {
       columnAt(x, curlX, column);
       const h = column.height;
       const broken = column.broken;
-      const crestFoam = column.u < 0 ? 0 : clamp(column.throwAmount * 1.2, 0, 1) * 0.7;
+      const crest = crestFoam(column);
+      const lipMove = lipMotion(x, time, this.lip);
       const edgeX = Math.min(smoothstep(0, 4, i), smoothstep(columns - 1, columns - 5, i));
       for (let j = 0; j < rows; j += 1) {
         let foam = 0;
@@ -150,7 +167,7 @@ export class WaveMesh {
           point.y = sample.position.y;
           point.z = sample.position.z;
           face = sigma;
-          foam = Math.max(broken, crestFoam * smoothstep(0.9, 1, sigma));
+          foam = Math.max(broken, crest * smoothstep(0.9, 1, sigma));
         } else {
           const r = (j - BACK_ROWS - faceRows + 1) / FLAT_ROWS;
           const metres = FLAT_EXTENT * r * r;
@@ -161,16 +178,17 @@ export class WaveMesh {
         // Living surface. The ridden face moves only a few centimetres so the board never clips;
         // the back of the wave, the lip and the flats move more.
         if (j < BACK_ROWS) {
+          // The back of the crest blends into the lip's motion as it reaches the top.
           const r = j / BACK_ROWS;
-          point.y += chop(point.x, point.z, time) * (0.08 + 0.3 * (1 - r));
+          const zn = point.z / h;
+          const nearLip = smoothstep(-1.2, -0.1, zn);
+          point.y += chop(point.x, point.z, time) * (0.08 + 0.3 * (1 - r)) * (1 - nearLip) + lipMove.y * nearLip;
+          point.z += lipMove.z * nearLip;
         } else if (j < BACK_ROWS + faceRows) {
           const sigma = face;
           const lip = smoothstep(0.93, 1, sigma);
-          point.y += chop(point.x * 1.6, sigma * 9, time * 1.4) * (0.035 + 0.12 * lip);
-          // Bumps roll along the crest in the peel direction, so the lip visibly moves.
-          const roll = Math.sin(point.x * 0.16 - time * 2.6) * 0.6 + Math.sin(point.x * 0.43 - time * 4.1 + 1.3) * 0.4;
-          point.y += roll * 0.26 * lip;
-          point.z += (Math.sin(point.x * 0.31 + time * 2.4) * 0.12 + roll * 0.15) * lip;
+          point.y += chop(point.x * 1.6, sigma * 9, time * 1.4) * 0.035 * (1 - lip) + lipMove.y * lip;
+          point.z += lipMove.z * lip;
         } else {
           const r = (j - BACK_ROWS - faceRows + 1) / FLAT_ROWS;
           point.y += chop(point.x, point.z, time) * (0.03 + 0.22 * r);
@@ -210,12 +228,18 @@ export class WaveMesh {
       for (let j = 0; j < CURL_ROWS; j += 1) {
         const a = j / (CURL_ROWS - 1);
         curlPoint(column, a, point);
+        // The whole curl rides on the lip, so it moves exactly as the top of the face does.
+        lipMotion(x, time, this.lip);
+        point.y += this.lip.y;
+        point.z += this.lip.z;
         if (u < 0.5) point.y += churn(point.x, point.z, time) * 0.12 * (1 - smoothstep(-3, 0.5, u)) * column.height;
         const o = (i * CURL_ROWS + j) * 3;
         positions[o] = point.x;
         positions[o + 1] = point.y;
         positions[o + 2] = point.z;
-        foams[i * CURL_ROWS + j] = clamp(smoothstep(0.55, 1, a) * 0.9 + (u < 0.5 ? 0.6 : 0) + column.broken, 0, 1);
+        // Starts with the same crest foam as the top of the face, so there is no colour seam.
+        const base = crestFoam(column) * (1 - smoothstep(0, 0.4, a));
+        foams[i * CURL_ROWS + j] = clamp(Math.max(base, smoothstep(0.55, 1, a) * 0.9) + (u < 0.5 ? 0.6 : 0) + column.broken, 0, 1);
         faces[i * CURL_ROWS + j] = 1;
       }
     }

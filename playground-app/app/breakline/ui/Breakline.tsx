@@ -27,55 +27,12 @@ interface Outcome {
 
 const LOAD_STAGES = ['Loading the engine', 'Shaping the wave', 'Paddling out'] as const;
 
-/** The loading screen: an animated breaking wave, the wordmark and real load stages. */
+/** The loading screen: the wordmark, a thin progress line and the current load stage. */
 function Loader({ stage, done, error }: { stage: number; done: boolean; error: boolean }) {
   const progress = done ? 1 : (stage + 1) / (LOAD_STAGES.length + 1);
   return (
     <div className={styles.loader} data-done={done || undefined} aria-hidden={done || undefined}>
-      <div className={styles.loaderGlow} />
       <div className={styles.loaderInner} role="status" aria-live="polite">
-        <svg className={styles.loaderWave} viewBox="0 0 320 150" aria-hidden="true">
-          <defs>
-            <linearGradient id="bl-face" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#7fe9d6" />
-              <stop offset="0.55" stopColor="#1aa3a8" />
-              <stop offset="1" stopColor="#0b4a66" />
-            </linearGradient>
-            <linearGradient id="bl-swell" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#13889f" />
-              <stop offset="1" stopColor="#072b35" />
-            </linearGradient>
-            {/* Feather the strip's left and right edges into the background. */}
-            <linearGradient id="bl-fade-grad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#000" />
-              <stop offset="0.16" stopColor="#fff" />
-              <stop offset="0.84" stopColor="#fff" />
-              <stop offset="1" stopColor="#000" />
-            </linearGradient>
-            <mask id="bl-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="150">
-              <rect x="0" y="0" width="320" height="150" fill="url(#bl-fade-grad)" />
-            </mask>
-          </defs>
-          <g mask="url(#bl-fade)">
-            {/* Swell lines rolling in behind the wave */}
-            <path className={styles.swellFar} d="M0 104 Q40 96 80 104 T160 104 T240 104 T320 104 T400 104 T480 104 V150 H0 Z" fill="#0d5f73" opacity="0.6" />
-            <path className={styles.swellNear} d="M0 116 Q40 106 80 116 T160 116 T240 116 T320 116 T400 116 T480 116 V150 H0 Z" fill="url(#bl-swell)" />
-            {/* The breaking wave: face, throwing lip and the curl */}
-            <g className={styles.curlGroup}>
-              <path d="M54 132 C 96 128 132 104 152 66 C 166 40 196 28 222 36 C 244 43 252 64 240 78 C 232 87 218 86 214 76 C 210 66 220 58 228 62 C 214 50 190 56 180 76 C 166 104 150 124 140 132 Z" fill="url(#bl-face)" />
-              <path className={styles.lipLine} d="M152 66 C 166 40 196 28 222 36 C 244 43 252 64 240 78 C 232 87 218 86 214 76" fill="none" stroke="#f2fbf8" strokeWidth="3.2" strokeLinecap="round" />
-              <path className={styles.sprayLine} d="M222 34 C 236 22 254 20 268 24" fill="none" stroke="#f2fbf8" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 7" />
-              <path className={styles.sprayLine2} d="M230 40 C 246 30 262 30 280 36" fill="none" stroke="#bff3ea" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="1.5 8" />
-            </g>
-            {/* A tiny surfer trimming across the face */}
-            <g className={styles.loaderSurfer}>
-              <ellipse cx="0" cy="0" rx="10" ry="2" fill="#f2fbf8" transform="rotate(-24)" />
-              <path d="M-2 -3 L 0 -10 L 3 -16 M 0 -10 L -5 -6 M 3 -16 L 8 -14 M 3 -16 L -3 -18" stroke="#04212a" strokeWidth="2.6" strokeLinecap="round" fill="none" transform="rotate(-18)" />
-              <circle cx="4" cy="-22" r="2.6" fill="#04212a" transform="rotate(-18)" />
-            </g>
-            <path className={styles.foamLine} d="M0 134 Q20 130 40 134 T80 134 T120 134 T160 134 T200 134 T240 134 T280 134 T320 134 T360 134 T400 134" fill="none" stroke="#f2fbf8" strokeWidth="2" opacity="0.7" />
-          </g>
-        </svg>
         <p className={styles.loaderWord}>BREAKLINE</p>
         <div className={styles.loaderBar} aria-hidden="true">
           <span style={{ transform: `scaleX(${progress})` }} />
@@ -591,7 +548,7 @@ export function Breakline() {
             <Picker
               label="Spot"
               title={spot.name}
-              detail={`${spot.place} · ${spot.direction === 'right' ? 'Right' : 'Left'}`}
+              detail={spot.place}
               blurb={spot.blurb}
               index={SPOTS.indexOf(spot)}
               count={SPOTS.length}
