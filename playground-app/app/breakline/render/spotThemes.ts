@@ -4,8 +4,8 @@
 import type { SpotId } from '../game/spots.ts';
 import { PALETTE, SUN_DIRECTION } from './palette.ts';
 
-export type Land = 'bay' | 'bluffs' | 'tropical' | 'peninsula' | 'barrier' | 'pool';
-export type Landmark = 'lighthouse' | 'radome' | 'lifeguard' | 'jetty' | 'pier' | 'machine';
+export type Land = 'bay' | 'bluffs' | 'headland' | 'tropical' | 'peninsula' | 'barrier' | 'pool';
+export type Landmark = 'lighthouse' | 'radome' | 'fort' | 'lifeguard' | 'jetty' | 'pier' | 'machine';
 export type TreeKind = 'palm' | 'cypress' | 'palmetto';
 
 export interface SpotTheme {
@@ -65,6 +65,25 @@ export const SPOT_THEMES: Record<SpotId, SpotTheme> = {
     trees: { kind: 'cypress', trunk: '#4a3a2c', leaf: '#2f4a33', chance: 0.6 },
     houses: null,
     landmarks: ['radome'],
+  },
+  // Nazaré in winter: deep Atlantic blue, soft grey light, the tall headland with the fort and its
+  // red lighthouse, white houses with terracotta roofs on the clifftop and pines behind the beach.
+  nazare: {
+    sky: { top: '#5a83ab', mid: '#a7bdcb', horizon: '#e2e3dc', glow: '#f4dcb6', sun: '#fff3df' },
+    fog: '#d0d8d9',
+    fogDensity: 0.0015,
+    haze: 0.001,
+    sunDirection: { x: 0.6, y: 0.24, z: -0.76 },
+    sunIntensity: 1.8,
+    hemisphere: { sky: '#d0dce4', ground: '#2a4a58', intensity: 1.55 },
+    water: { deep: '#093850', mid: '#1b687f', lip: '#8ccdc8', foam: '#f0f6f4' },
+    ocean: { near: '#144b66', deep: '#0a2b46', swell: 1.6 },
+    shore: { base: 150, bend: 100, wobble: 7 },
+    land: 'headland',
+    ground: { wetSand: '#9d8c70', sand: '#dccaa0', dune: '#8c7a62', scrub: '#6f7a52', hillNear: '#56684a', hillFar: '#8a958c' },
+    trees: { kind: 'cypress', trunk: '#5a4632', leaf: '#34543a', chance: 0.45 },
+    houses: { walls: ['#f6f4ee', '#f1ede4', '#eef0ee', '#f5efe2'], roof: '#b5582f', chance: 0.8, stilts: false },
+    landmarks: ['fort'],
   },
   // Tropical North Shore: glassy turquoise, bright sun, palms, beach houses and green mountains.
   pipeline: {

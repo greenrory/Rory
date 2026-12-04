@@ -100,6 +100,23 @@ function landFor(land: Land, ground: SpotTheme['ground']): LandSpec {
         houseBand: [0, 0],
       };
     }
+    case 'headland': {
+      // A wide beach under a tall headland: steep cliffs up to a high, flat top.
+      const top = (x: number) => 62 + ridge(x, 70, 3) * 12;
+      return {
+        strips: [
+          shoreBreak,
+          wet,
+          { color: ground.sand, rows: [{ inland: 8, height: (x) => sandLevel(x) - 0.4 }, { inland: 40, height: sandLevel }, { inland: 50, height: flat(2.2) }] },
+          { color: ground.dune, rows: [{ inland: 50, height: flat(2.2) }, { inland: 54, height: (x) => 24 + ridge(x, 40, 2) * 8 }, { inland: 66, height: top }] },
+          { color: ground.scrub, rows: [{ inland: 66, height: top }, { inland: 180, height: (x) => 70 + ridge(x, 90, 5) * 10 }] },
+          { color: ground.hillNear, rows: [{ inland: 180, height: (x) => 70 + ridge(x, 90, 5) * 10 }, { inland: 380, height: (x) => 120 + ridge(x, 140, 6) * 40 }, { inland: 480, height: (x) => 100 + ridge(x, 160, 7) * 20 }] },
+          { color: ground.hillFar, rows: [{ inland: 480, height: (x) => 100 + ridge(x, 160, 7) * 20 }, { inland: 760, height: (x) => 240 + ridge(x, 260, 8) * 90 }, { inland: 950, height: (x) => 180 + ridge(x, 300, 9) * 30 }] },
+        ],
+        treeBand: [110, 180],
+        houseBand: [72, 110],
+      };
+    }
     case 'tropical':
       return {
         strips: [
@@ -550,6 +567,27 @@ export class Scenery {
           }
           this.ahead.push({ object: rocks, distance: 380, inland: -70, height: () => OCEAN_LEVEL });
           this.group.add(rocks);
+          break;
+        }
+        case 'fort': {
+          // The fort on the headland with its square red lighthouse, standing at the cliff edge.
+          const ochre = this.track(new THREE.MeshLambertMaterial({ color: '#d8c38f' }));
+          const lamp = this.track(new THREE.MeshBasicMaterial({ color: '#fff4c8' }));
+          const walls = this.track(new THREE.BoxGeometry(34, 9, 26));
+          walls.translate(0, 4.5, 0);
+          const keep = this.track(new THREE.BoxGeometry(14, 6, 12));
+          keep.translate(-4, 12, 2);
+          const tower = this.track(new THREE.BoxGeometry(4.4, 9, 4.4));
+          tower.translate(6, 13.5, -4);
+          const lantern = this.track(new THREE.BoxGeometry(3.2, 2.4, 3.2));
+          lantern.translate(6, 19.2, -4);
+          const cap = this.track(new THREE.ConeGeometry(2.6, 2, 4));
+          cap.rotateY(Math.PI / 4);
+          cap.translate(6, 21.4, -4);
+          const group = new THREE.Group();
+          group.add(new THREE.Mesh(walls, ochre), new THREE.Mesh(keep, ochre), new THREE.Mesh(tower, red), new THREE.Mesh(lantern, lamp), new THREE.Mesh(cap, red));
+          this.ahead.push({ object: group, distance: 560, inland: 76, height: (x) => this.groundY(x, 76) - 1 });
+          this.group.add(group);
           break;
         }
         case 'lifeguard':

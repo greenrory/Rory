@@ -290,6 +290,32 @@ const BUILDERS: Record<ObstacleKindId, Builder> = {
     group.add(body, tail, head, beak, eyeA, eyeB);
     return group;
   },
+  jetski(kit) {
+    // A rescue jet ski that got away from its driver, still towing its sled.
+    const hull = kit.material('#f2f2ee', { rough: 0.35 });
+    const stripe = kit.material('#e2402f', { rough: 0.4 });
+    const dark = kit.material('#1b1e22', { rough: 0.5 });
+    const sledColor = kit.material('#f5c518', { rough: 0.45 });
+    const group = new THREE.Group();
+    const body = kit.sphere(0.5, hull, 2.6, 0.42, 0.95);
+    body.position.set(0, 0.04, 0);
+    const band = kit.sphere(0.5, stripe, 2.62, 0.18, 0.97);
+    band.position.set(0, 0.0, 0);
+    const seat = kit.sphere(0.22, dark, 2.6, 0.55, 0.9);
+    seat.position.set(-0.2, 0.26, 0);
+    const bars = kit.mesh(new THREE.BoxGeometry(0.08, 0.06, 0.62), dark);
+    bars.position.set(0.48, 0.4, 0);
+    const neck = kit.mesh(new THREE.BoxGeometry(0.12, 0.24, 0.12), dark);
+    neck.position.set(0.48, 0.28, 0);
+    const sled = kit.mesh(new THREE.BoxGeometry(1.5, 0.12, 0.95), sledColor);
+    sled.position.set(-2.1, -0.02, 0);
+    const handles = kit.mesh(new THREE.BoxGeometry(1.3, 0.05, 0.04), dark);
+    handles.position.set(-2.1, 0.07, 0.42);
+    const handles2 = handles.clone();
+    handles2.position.z = -0.42;
+    group.add(body, band, seat, bars, neck, sled, handles, handles2);
+    return group;
+  },
   ring(kit) {
     const texture = kit.canvasTexture((ctx) => {
       for (let k = 0; k < 8; k += 1) {

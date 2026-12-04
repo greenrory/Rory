@@ -85,6 +85,7 @@ Each cross-section is a heightfield, so the rideable surface is continuous and n
 | --- | --- |
 | AquaEdge Island | The original warm, punchy wave (smiley floats, sharks and turtles). |
 | Mavericks | Big, cold wave with bluffs, the radar dome and rocks (seals, kelp, sharks). |
+| Nazaré | The biggest wave, under the headland, the fort and its red lighthouse (loose jet skis, gulls, dolphins). |
 | Pipeline | Hollow, fast wave in front of green mountains (turtles, coconuts, sharks). |
 | The Wedge | Peaky wave off the rock jetty (bodysurfers, gulls, kelp). |
 | Isle of Palms | A good day at the pier: a smaller, rolling wave (dolphins, pelicans, buoys). |

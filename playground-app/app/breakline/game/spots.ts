@@ -3,7 +3,7 @@
 //
 // Every wave in BREAKLINE peels toward +x, so every spot is ridden the same way.
 
-export type SpotId = 'aquaedge' | 'mavericks' | 'pipeline' | 'wedge' | 'isleofpalms' | 'pool';
+export type SpotId = 'aquaedge' | 'mavericks' | 'nazare' | 'pipeline' | 'wedge' | 'isleofpalms' | 'pool';
 
 export interface SpotWave {
   /** Average wave height (m). */
@@ -37,7 +37,7 @@ export interface Spot {
 
 export type ObstacleKindId =
   | 'smiley' | 'shark' | 'turtle' | 'seal' | 'kelp' | 'coconut' | 'bodysurfer' | 'gull'
-  | 'dolphin' | 'pelican' | 'buoy' | 'duck' | 'ring';
+  | 'dolphin' | 'pelican' | 'buoy' | 'duck' | 'ring' | 'jetski';
 
 export interface ObstacleKind {
   id: ObstacleKindId;
@@ -65,6 +65,7 @@ export const OBSTACLE_KINDS: Record<ObstacleKindId, ObstacleKind> = {
   pelican: { id: 'pelican', label: 'Pelican', trick: 'Pelican hop', radius: 0.45, height: 0.32, drift: 0 },
   buoy: { id: 'buoy', label: 'Buoy', trick: 'Buoy hop', radius: 0.32, height: 0.36, drift: 0 },
   duck: { id: 'duck', label: 'Rubber duck', trick: 'Duck hop', radius: 0.45, height: 0.4, drift: 0 },
+  jetski: { id: 'jetski', label: 'Loose jet ski', trick: 'Jet ski jump', radius: 0.8, height: 0.42, drift: 0.9 },
   ring: { id: 'ring', label: 'Pool ring', trick: 'Ring hop', radius: 0.5, height: 0.14, drift: 0.2 },
 };
 
@@ -90,6 +91,17 @@ export const SPOTS: readonly Spot[] = [
       curlRadius: 0.3, pocketSteepBoost: 0.26, backSwellHeight: 0.42, power: 1.12,
     },
     obstacles: ['seal', 'kelp', 'shark'],
+  },
+  {
+    id: 'nazare',
+    name: 'Nazaré',
+    place: 'Praia do Norte, Portugal',
+    blurb: 'The biggest waves on Earth, under the lighthouse.',
+    wave: {
+      baseHeight: 10.5, heightVariation: 0.7, steepBase: 0.62, steepVariation: 0.6, peelSpeed: 11.2,
+      curlRadius: 0.3, pocketSteepBoost: 0.26, backSwellHeight: 0.45, power: 1.16,
+    },
+    obstacles: ['jetski', 'gull', 'dolphin'],
   },
   {
     id: 'pipeline',
