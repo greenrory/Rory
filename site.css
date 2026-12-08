@@ -266,6 +266,15 @@ h1 {
 
 /* ---- Writing ---- */
 
+.writing-note {
+  margin-bottom: 28px;
+  color: var(--muted);
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
 .essays {
   list-style: none;
 }
