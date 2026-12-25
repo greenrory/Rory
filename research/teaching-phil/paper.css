@@ -1,0 +1,626 @@
+/* Figures for "Teaching Phil": the diagrams, the three charts, and the loss formula. */
+
+.figure {
+  --chart-focus: var(--black);
+  --chart-line: #b5b5b5;
+  --chart-rule: #ebebeb;
+  --chart-tie: #ececec;
+  --chart-earlier: #c4c4c4;
+  --chart-label: #767676;
+}
+
+/* The paper's body styles are for prose, so figures start from a clean slate. */
+.figure ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.figure li {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.figure p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.key {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.key-before {
+  border: 1.5px solid var(--chart-focus);
+  background: var(--white);
+}
+
+.key-after,
+.key-graded {
+  background: var(--chart-focus);
+}
+
+.key-tie {
+  background: var(--chart-tie);
+  box-shadow: inset 0 0 0 1px #d6d6d6;
+}
+
+.key-earlier {
+  background: var(--chart-earlier);
+}
+
+.key-block {
+  border-radius: 2px;
+}
+
+.key-line {
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.key-heldout {
+  background: var(--chart-focus);
+}
+
+.key-training {
+  background: var(--chart-line);
+}
+
+/* ---- Diagrams ---- */
+
+.node {
+  min-width: 0;
+  padding: 9px 6px;
+  border: 1px solid var(--black);
+  border-radius: 10px;
+  background: var(--white);
+  text-align: center;
+}
+
+.node strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.node span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.node-trained {
+  background: var(--black);
+  color: var(--white);
+}
+
+.node-trained span {
+  color: #d2d2d2;
+}
+
+.node-missing {
+  border-color: #8a8a8a;
+  border-style: dashed;
+}
+
+.node-missing strong {
+  color: var(--muted);
+}
+
+.arrow {
+  flex: none;
+  justify-self: center;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  color: #9a9a9a;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pipeline {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr);
+  grid-template-areas:
+    "student a1 stt a2 model a3 tts"
+    ". . . . link . ."
+    ". . . . tools . .";
+  column-gap: 6px;
+  align-items: center;
+}
+
+.tool-link {
+  grid-area: link;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.tool-link::before {
+  content: '';
+  width: 1px;
+  height: 12px;
+  background: #9a9a9a;
+}
+
+.tool-link .arrow {
+  transform: rotate(90deg);
+}
+
+.figure .diagram-label {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.diagram-label + .turns + .diagram-note + .diagram-label {
+  margin-top: 22px;
+}
+
+.turns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.turns > .node {
+  flex: 1 1 0;
+}
+
+.turns > .node:first-child {
+  flex: 0 0 24%;
+}
+
+.turn-end {
+  flex: none;
+  align-self: stretch;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--black);
+}
+
+.figure .diagram-note {
+  margin-top: 8px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.diagram-note strong {
+  color: var(--black);
+}
+
+/* ---- Rubric: before and after on each part ---- */
+
+.dumbbells li,
+.dumbbell-axis {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: center;
+}
+
+.dumbbells li + li {
+  margin-top: 4px;
+}
+
+.dumbbell-label {
+  position: relative;
+  top: 8px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.dumbbell-track {
+  position: relative;
+  height: 38px;
+  margin: 0 10px;
+  background-image:
+    linear-gradient(var(--chart-rule), var(--chart-rule)),
+    linear-gradient(var(--chart-rule), var(--chart-rule)),
+    linear-gradient(var(--chart-rule), var(--chart-rule)),
+    linear-gradient(var(--chart-rule), var(--chart-rule));
+  background-position: 0 0, 33.333% 0, 66.667% 0, 100% 0;
+  background-size: 1px 100%;
+  background-repeat: no-repeat;
+}
+
+.dumbbell-track::before {
+  position: absolute;
+  top: 27px;
+  left: var(--before);
+  width: calc(var(--after) - var(--before));
+  height: 2px;
+  background: var(--chart-line);
+  content: '';
+}
+
+.dumbbell-value {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.dumbbell-value::after {
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px var(--white);
+  content: '';
+}
+
+.dumbbell-value.is-before {
+  left: var(--before);
+}
+
+.dumbbell-value.is-before::after {
+  border: 1.5px solid var(--chart-focus);
+  background: var(--white);
+}
+
+.dumbbell-value.is-after {
+  left: var(--after);
+  color: var(--black);
+  font-weight: 700;
+}
+
+.dumbbell-value.is-after::after {
+  background: var(--chart-focus);
+}
+
+.dumbbell-axis .dumbbell-track {
+  grid-column: 2;
+  height: 22px;
+  background: none;
+}
+
+.dumbbell-axis span span {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  color: var(--chart-label);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+}
+
+/* ---- Verdicts: one stacked bar per kind of moment ---- */
+
+.stacks li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: center;
+}
+
+.stacks li + li {
+  margin-top: 12px;
+}
+
+.stack-label {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.stack-label span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stack {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.seg {
+  display: flex;
+  flex-basis: 0;
+  align-items: center;
+  min-width: 0;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+}
+
+.seg-narrow {
+  justify-content: center;
+  padding: 0;
+}
+
+.seg-graded {
+  background: var(--chart-focus);
+  color: var(--white);
+}
+
+.seg-tie {
+  background: var(--chart-tie);
+}
+
+.seg-earlier {
+  background: var(--chart-earlier);
+}
+
+/* ---- Loss: lines are SVG, labels are HTML so they stay readable at any width ---- */
+
+.loss-chart {
+  position: relative;
+  height: 230px;
+  padding: 22px 12px 42px 34px;
+}
+
+.loss-plot {
+  position: relative;
+  height: 100%;
+}
+
+.loss-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.loss-plot polyline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.loss-training {
+  stroke: var(--chart-line);
+}
+
+.loss-heldout {
+  stroke: var(--chart-focus);
+}
+
+.loss-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--chart-rule);
+}
+
+.loss-grid span {
+  position: absolute;
+  right: 100%;
+  margin-right: 8px;
+  transform: translateY(-50%);
+  color: var(--chart-label);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+}
+
+.loss-pass {
+  position: absolute;
+  top: -10px;
+  bottom: 0;
+  width: 1px;
+  background: #d0d0d0;
+}
+
+.loss-point {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--chart-focus);
+  box-shadow: 0 0 0 2px var(--white);
+}
+
+.loss-point span,
+.loss-tag {
+  position: absolute;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--white), 0 0 3px var(--white), 0 0 3px var(--white);
+}
+
+.loss-point span {
+  bottom: 11px;
+  left: 9px;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+}
+
+.loss-point.is-last span {
+  left: auto;
+  right: 9px;
+}
+
+.loss-tag {
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+}
+
+.loss-pass-label,
+.loss-axis-title {
+  position: absolute;
+  color: var(--chart-label);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.loss-pass-label {
+  top: 100%;
+  margin-top: 9px;
+  transform: translateX(-50%);
+}
+
+.loss-pass-label.is-last {
+  right: -12px;
+  transform: none;
+}
+
+.loss-axis-title {
+  right: 12px;
+  bottom: 4px;
+  left: 34px;
+  text-align: center;
+}
+
+/* ---- Formula and table ---- */
+
+.formula {
+  margin: 1.4em 0 1.2em;
+  padding: 4px 0;
+  overflow-x: auto;
+  font-size: min(18px, calc((100vw - 56px) / 23.5));
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.loss-col {
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .pipeline {
+    grid-template-columns: minmax(0, 1.15fr) 46px minmax(0, 1fr);
+    grid-template-areas:
+      "student . ."
+      "a1 . ."
+      "stt . ."
+      "a2 . ."
+      "model link tools"
+      "a3 . ."
+      "tts . .";
+    row-gap: 6px;
+    column-gap: 0;
+  }
+
+  .pipeline > .arrow,
+  .turns > .arrow {
+    transform: rotate(90deg);
+  }
+
+  .tool-link {
+    font-size: 11px;
+  }
+
+  .tool-link::before {
+    display: none;
+  }
+
+  .tool-link .arrow {
+    transform: none;
+  }
+
+  .turns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .turns > .node,
+  .turns > .node:first-child {
+    flex: none;
+  }
+
+  .turn-end {
+    width: auto;
+    height: 2px;
+  }
+
+  .figure .diagram-note {
+    text-align: left;
+  }
+
+  .diagram-note .sep {
+    display: none;
+  }
+
+  .diagram-note .why {
+    display: block;
+  }
+
+  .dumbbells li,
+  .dumbbell-axis,
+  .stacks li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dumbbells li + li {
+    margin-top: 10px;
+  }
+
+  .dumbbell-label {
+    top: 0;
+  }
+
+  .dumbbell-axis .dumbbell-track {
+    grid-column: 1;
+  }
+
+  .stack-label {
+    margin-bottom: 6px;
+  }
+
+  .stack-label span {
+    display: inline;
+    margin-left: 6px;
+  }
+
+  .loss-tag {
+    display: none;
+  }
+
+  .loss-col {
+    white-space: normal;
+  }
+}

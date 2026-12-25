@@ -275,7 +275,8 @@ h1 {
   text-wrap: pretty;
 }
 
-.essays {
+.essays,
+.papers {
   list-style: none;
 }
 

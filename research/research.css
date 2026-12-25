@@ -8,6 +8,13 @@
   display: block;
 }
 
+.paper-meta a,
+.reflection-body a {
+  color: var(--black);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .paper-body h2 {
   font-size: 22px;
   font-weight: 700;
@@ -106,8 +113,8 @@ td {
   border-bottom: 1px solid var(--black);
 }
 
-tr:last-child th,
-tr:last-child td {
+tbody tr:last-child th,
+tbody tr:last-child td {
   border-bottom: none;
 }
 

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Teaching Phil: Training the Proprietary AI Tutor — Rory Green</title>
+  <meta name="description" content="Phil is the voice tutor on AquaEdge. We took over a year of tutoring sessions, graded thousands of Phil’s replies, rewrote the ones that could be better, and trained our own model to teach that way.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://rorygreen.co/research/teaching-phil">
+  <meta property="og:title" content="Teaching Phil: Training the Proprietary AI Tutor">
+  <meta property="og:description" content="Phil is the voice tutor on AquaEdge. We took over a year of tutoring sessions, graded thousands of Phil’s replies, rewrote the ones that could be better, and trained our own model to teach that way.">
+  <link rel="stylesheet" href="../../site-base.css">
+  <link rel="stylesheet" href="../../article.css">
+  <link rel="stylesheet" href="../research.css">
+  <link rel="stylesheet" href="paper.css">
+</head>
+<body>
+  <main class="container">
+    <a class="back" href="../">&larr; Research</a>
+
+    <h1>Teaching Phil: Training the Proprietary AI Tutor</h1>
+    <div class="paper-meta">
+      <span>Rory Green &middot; <a href="https://www.aquaedge.co/" target="_blank" rel="noopener">AquaEdge</a> &middot; December 2026</span>
+    </div>
+
+    <article class="paper-body">
+      <h2>Abstract</h2>
+      <p>A barrier in building an AI tutor is that good teaching is hard to teach. This project took on that problem with Phil, the voice tutor on AquaEdge. Using over a year of tutoring sessions collected on the platform, as described in AquaEdge’s <a href="https://www.aquaedge.co/privacy" target="_blank" rel="noopener">privacy policy</a>, thousands of Phil’s replies were graded against a written rubric. Weaker replies were rewritten to a higher standard, and 95% of the rewrites passed a fresh grading. In a blind comparison on held-out moments, the graded and rewritten replies were preferred 58% of the time, against 22% for the earlier version of Phil, with the rest ties. Replies held to that standard were then used to train an open language model to act as Phil.</p>
+
+      <p>It took four models, and each one got past something the last one could not do. Held-out loss, a measure of error on conversations the model never saw, fell by about 35%. In hands-on testing, Phil went from never using his on-screen tools to showing quizzes, pictures, slides, and diagrams.</p>
+
+      <h2>Introduction</h2>
+      <p>The motivation for this project was a question: what would it take to teach an AI how to teach? A great tutor does more than know the answer. They listen to what the student just said, decide whether to explain or to ask, and put something on the page when words are not enough. That is what Phil is for.</p>
+
+      <p>“Good teaching” is unclear as a term, and it cannot be measured directly. An <a href="../understanding-understanding/">earlier paper</a> in this series faced the same problem with “understanding” and shrank it to a smaller question.<sup><a href="#references">1</a></sup> This project does the same. The question was reframed to “Given this conversation, what would a great tutor do next?” from “What makes a great tutor?” The first one can be graded, one reply at a time.</p>
+
+      <p>So the research question is this: <strong>can over a year of tutoring sessions, graded and rewritten to a higher standard, train a model to be Phil?</strong> The training method used here is a known one. What makes Phil different is everything around it: the sessions he learned from, the standard they were held to, and the work of getting past each problem along the way.</p>
+
+      <h2>Phil</h2>
+      <p>Phil is a tutor that students talk to out loud. He explains, asks questions, and puts things on the student’s screen. The new version of Phil is built from three parts. The one in the middle - the language model that decides what to say and show - is the part this project trained.</p>
+
+      <figure class="figure">
+        <div class="pipeline">
+          <div class="node" style="grid-area: student"><strong>Student</strong><span>speaks out loud</span></div>
+          <svg class="arrow" style="grid-area: a1" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="node" style="grid-area: stt"><strong>Speech to text</strong><span>turns voice into words</span></div>
+          <svg class="arrow" style="grid-area: a2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="node node-trained" style="grid-area: model"><strong>Language model</strong><span>trained by AquaEdge</span></div>
+          <svg class="arrow" style="grid-area: a3" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="node" style="grid-area: tts"><strong>Text to speech</strong><span>turns words into voice</span></div>
+          <div class="tool-link">tool calls<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          <div class="node" style="grid-area: tools"><strong>Screen tools</strong><span>quizzes, slides, images, diagrams, whiteboard</span></div>
+        </div>
+        <figcaption class="figure-caption"><strong>Figure 1.</strong> We trained the part of Phil that decides what to say and show.</figcaption>
+      </figure>
+
+      <p>The model works from a description of who Phil is and 16 tools he can use, such as showing a multiple-choice question or drawing on a whiteboard. The app adds a guarantee on top: when a student clearly asks for something on screen (“quiz me,” “draw this”), the code makes sure a tool is used. The new Phil now works from start to finish: he hears the student, decides what to say and show, and answers out loud.</p>
+
+      <h2>Raising the Standard</h2>
+
+      <h3>Over a year of tutoring</h3>
+      <p>The data came from over a year of tutoring sessions on AquaEdge, which gave thousands of Phil’s replies to learn from. Only text was used, never audio.</p>
+
+      <p>Names, emails, phone numbers, addresses, and links were replaced before any training. Names were swapped for consistent fake ones so the conversations still read naturally, and the last automated scan found no flagged names remaining.</p>
+
+      <h3>Grading every reply</h3>
+      <p>The goal was not to copy Phil. It was to make him better. So each usable spoken reply was graded on a rubric covering teaching, talking like a real person, and safety, while his tool calls were checked by code. On the first grading, 54% of replies were marked keep, 31% were marked fix, and 15% were marked drop.</p>
+
+      <p>The bar was high on purpose. A reply only stayed as it was if two separate graders both kept it. Weaker replies were rewritten and then graded again from scratch, and 95% of the rewrites passed. Replies that fell short stayed out of what the model learned.</p>
+
+      <figure class="figure">
+        <div class="legend" aria-hidden="true">
+          <span><i class="key key-before"></i>Before</span>
+          <span><i class="key key-after"></i>After</span>
+        </div>
+        <ul class="dumbbells">
+          <li style="--before: 30%; --after: 99%">
+            <span class="dumbbell-label">Sounds like Phil</span>
+            <span class="dumbbell-track" role="img" aria-label="79% before, 99.7% after"><span class="dumbbell-value is-before">79%</span><span class="dumbbell-value is-after">99.7%</span></span>
+          </li>
+          <li style="--before: 33.333%; --after: 93.333%">
+            <span class="dumbbell-label">No repeating or filler checks</span>
+            <span class="dumbbell-track" role="img" aria-label="80% before, 98% after"><span class="dumbbell-value is-before">80%</span><span class="dumbbell-value is-after">98%</span></span>
+          </li>
+          <li style="--before: 53.333%; --after: 96.667%">
+            <span class="dumbbell-label">Exactly correct</span>
+            <span class="dumbbell-track" role="img" aria-label="86% before, 99% after"><span class="dumbbell-value is-before">86%</span><span class="dumbbell-value is-after">99%</span></span>
+          </li>
+          <li style="--before: 63.333%; --after: 90%">
+            <span class="dumbbell-label">Answers what the student said</span>
+            <span class="dumbbell-track" role="img" aria-label="89% before, 97% after"><span class="dumbbell-value is-before">89%</span><span class="dumbbell-value is-after">97%</span></span>
+          </li>
+          <li style="--before: 73.333%; --after: 93.333%">
+            <span class="dumbbell-label">Right call: explain or ask</span>
+            <span class="dumbbell-track" role="img" aria-label="92% before, 98% after"><span class="dumbbell-value is-before">92%</span><span class="dumbbell-value is-after">98%</span></span>
+          </li>
+        </ul>
+        <div class="dumbbell-axis" aria-hidden="true">
+          <span class="dumbbell-track"><span style="left: 0">70%</span><span style="left: 33.333%">80%</span><span style="left: 66.667%">90%</span><span style="left: 100%">100%</span></span>
+        </div>
+        <figcaption class="figure-caption"><strong>Figure 2.</strong> Rewriting lifted the five weakest parts of the rubric. Share of rewritten replies with no points taken off, before and after.</figcaption>
+      </figure>
+
+      <p>The biggest jump was in sounding like Phil: warm, specific, and a little fun, instead of like a generic assistant. The grading and rewriting were run by authorized AquaEdge personnel and a fleet of compliant AI agents working from AquaEdge’s rubric. Each rewrite was graded by an agent that had not written it.</p>
+
+      <h2>Training</h2>
+      <p>A language model runs on weights, which are numbers that decide what it says next. Training Phil meant starting from an open model and adjusting weights until its replies sounded like the graded ones. Each time the model guessed Phil’s next words wrong, the weights moved a little closer to the right answer. After thousands of replies, those small changes added up to Phil. All four models started from the same place and used the same settings, so the data was the only thing that changed.</p>
+
+      <p>Each training example was one conversation with Phil’s real instructions and all 16 tools. Two students were set aside completely, so there were always conversations the model had never seen. Held-out loss measures how well the model predicts Phil’s words in those conversations:</p>
+
+      <div class="formula">
+        <math display="block" aria-label="loss equals negative one over N times the sum from i equals 1 to N of log p of token i given everything before token i"><mrow><mtext>loss</mtext><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mi>log</mi><mo>&#8289;</mo><mi>p</mi><mo stretchy="false">(</mo><msub><mtext>token</mtext><mi>i</mi></msub><mo>∣</mo><msub><mtext>everything before token</mtext><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></math>
+      </div>
+
+      <p>A token is roughly a piece of a word, and lower is better.</p>
+
+      <p>The set-aside conversations also gave 231 test moments, each one stopping right before Phil responds. At each moment, a judge saw two possible replies in random order, without names, and picked the better one by the rubric.</p>
+
+      <h2>Results</h2>
+
+      <h3>The new standard won</h3>
+      <p>Before teaching a model from the graded replies, it was worth checking that they were actually better. In this comparison, they were. The judge preferred them 58% of the time and preferred the earlier version of Phil 22% of the time, with 20% ties. On the replies that had been rewritten, the margin was 96 to 21.</p>
+
+      <figure class="figure">
+        <div class="legend" aria-hidden="true">
+          <span><i class="key key-block key-graded"></i>Graded reply preferred</span>
+          <span><i class="key key-block key-tie"></i>Tie</span>
+          <span><i class="key key-block key-earlier"></i>Earlier Phil preferred</span>
+        </div>
+        <ul class="stacks">
+          <li>
+            <span class="stack-label">Rewritten replies <span>125 moments</span></span>
+            <span class="stack" role="img" aria-label="Graded reply preferred 96 times, 8 ties, earlier Phil preferred 21 times"><span class="seg seg-graded" style="flex-grow: 96">96</span><span class="seg seg-tie seg-narrow" style="flex-grow: 8">8</span><span class="seg seg-earlier" style="flex-grow: 21">21</span></span>
+          </li>
+          <li>
+            <span class="stack-label">Replies kept as is <span>75 moments</span></span>
+            <span class="stack" role="img" aria-label="Graded reply preferred 27 times, 27 ties, earlier Phil preferred 21 times"><span class="seg seg-graded" style="flex-grow: 27">27</span><span class="seg seg-tie" style="flex-grow: 27">27</span><span class="seg seg-earlier" style="flex-grow: 21">21</span></span>
+          </li>
+          <li>
+            <span class="stack-label">Tool calls <span>31 moments</span></span>
+            <span class="stack" role="img" aria-label="Graded reply preferred 10 times, 12 ties, earlier Phil preferred 9 times"><span class="seg seg-graded" style="flex-grow: 10">10</span><span class="seg seg-tie" style="flex-grow: 12">12</span><span class="seg seg-earlier" style="flex-grow: 9">9</span></span>
+          </li>
+        </ul>
+        <figcaption class="figure-caption"><strong>Figure 3.</strong> The rewritten replies won 96 to 21. Blind comparison on held-out moments, share of verdicts (counts shown).</figcaption>
+      </figure>
+
+      <p>AquaEdge personnel ran the comparison, and the judge was the same AI model that wrote the rewrites.</p>
+
+      <h3>Four models, each one further than the last</h3>
+      <p>Each model was tested by hand, and whatever it could not do yet became the plan for the next one.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>What was new in its training</th>
+              <th class="loss-col">Held-out loss</th>
+              <th>What Phil could do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">1</td>
+              <td>Graded and rewritten replies</td>
+              <td class="num">1.009</td>
+              <td>Sounded like Phil</td>
+            </tr>
+            <tr>
+              <td class="num">2</td>
+              <td>His words and the tool call after them joined into one turn</td>
+              <td class="num">1.003</td>
+              <td>Showed slides</td>
+            </tr>
+            <tr>
+              <td class="num">3</td>
+              <td>Less filler, longer explanations, fewer visuals announced but not shown</td>
+              <td class="num">1.015</td>
+              <td>Showed quizzes, pictures, and slides</td>
+            </tr>
+            <tr>
+              <td class="num">4</td>
+              <td>Practice conversations for drawing and full explanations</td>
+              <td class="num">1.009</td>
+              <td>Drew diagrams and gave full explanations when asked</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The untrained model started at about 1.55, so every version of Phil cut that by about 35%. One pass through the data was enough to do it. A second pass on Model 1 pushed held-out loss back up to 1.043, a sign of memorizing instead of learning, so later models were trained for one pass.</p>
+
+      <figure class="figure">
+        <div class="legend" aria-hidden="true">
+          <span><i class="key key-line key-heldout"></i>Held-out loss</span>
+          <span><i class="key key-line key-training"></i>Training loss</span>
+        </div>
+        <div class="loss-chart" role="img" aria-label="Model 1’s held-out loss went from 1.536 to 1.009 after one pass through the data, then back up to 1.043 after a second pass, while training loss kept falling.">
+          <div class="loss-plot">
+            <span class="loss-grid" style="top: 100%"><span>0.0</span></span>
+            <span class="loss-grid" style="top: 71.43%"><span>0.5</span></span>
+            <span class="loss-grid" style="top: 42.86%"><span>1.0</span></span>
+            <span class="loss-grid" style="top: 14.29%"><span>1.5</span></span>
+            <span class="loss-pass" style="left: 47.17%"></span>
+            <span class="loss-pass" style="left: 94.34%"></span>
+            <svg viewBox="0 0 212 175" preserveAspectRatio="none" aria-hidden="true">
+              <polyline class="loss-training" points="2.6,8.4 4.8,12.3 7.6,38.1 10,48.7 12.8,41.6 15.1,52.4 17.8,74.1 20.6,44 23.2,61.2 25.8,58.2 28.3,60.3 30.7,65.7 32.5,68.5 35.7,68.3 38.3,72.8 40.9,70.3 46.1,55 48.5,69 50.9,78.4 53.9,93.3 56.1,88.4 58.7,76.9 61.5,68.3 64.1,73.3 66.7,69.8 69.1,60.6 71.7,76.5 74.4,62.8 77.3,64.7 79.6,77.8 82,76 84.6,95.7 87.4,78.4 89.8,77.4 92.2,85.1 94.8,60.3 97.5,78.8 100,80 102.6,108.6 105.2,94.2 107.8,104.1 110.2,92.9 113,106.9 115.4,115.1 118,105.6 120.4,107.3 123,102.6 125.7,108.6 128.3,96.8 130.7,108 133.3,112.9 135.9,110.8 138.5,106.2 141.1,114.2 143.7,106.2 146.1,113.1 148.7,117.2 151.1,116.8 153.9,137.1 156.7,108.6 158.9,110.8 161.5,109.5 164,113 166.7,125.2 169.3,113.1 174.2,117.7 177.1,118.5 179.7,115.3 182.2,108.6 184.9,110.6 187.2,110.8 189.8,115.1 192.4,131 195,113.6 197.6,113.1 200,106.3 202.8,145 205.2,143.5 207.4,146.1 210.2,146.8"/>
+              <polyline class="loss-heldout" points="0,21.4 100,74.1 200,70.7"/>
+            </svg>
+            <span class="loss-tag" style="left: 70.75%; top: calc(41.37% - 14px)">held-out loss</span>
+            <span class="loss-tag" style="left: 70.75%; top: 87.43%">training loss</span>
+            <span class="loss-point" style="left: 0; top: 12.23%"><span>1.536</span></span>
+            <span class="loss-point" style="left: 47.17%; top: 42.34%"><span>1.009</span></span>
+            <span class="loss-point is-last" style="left: 94.34%; top: 40.4%"><span>1.043</span></span>
+            <span class="loss-pass-label" style="left: 47.17%">end of pass 1</span>
+            <span class="loss-pass-label is-last">end of pass 2</span>
+          </div>
+          <span class="loss-axis-title">training step</span>
+        </div>
+        <figcaption class="figure-caption"><strong>Figure 4.</strong> Held-out loss fell by a third in one pass. Model 1, loss by training step (lower is better).</figcaption>
+      </figure>
+
+      <h3>The breakthrough</h3>
+      <p>Model 1 sounded like Phil, but it never used a tool. The answer turned out to be in the layout of the data. In 59% of the examples where Phil put something on screen, his words and his tool call were stored as two separate turns. The model was learning to talk, end its turn, and never get to the second half.</p>
+
+      <figure class="figure">
+        <p class="diagram-label">Before (Model 1): words and tool call are separate turns</p>
+        <div class="turns">
+          <div class="node"><strong>Student</strong><span>asks to be quizzed</span></div>
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="node"><strong>Phil, turn 1</strong><span>says a question is coming</span></div>
+          <span class="turn-end" aria-hidden="true"></span>
+          <div class="node node-missing"><strong>Phil, turn 2</strong><span>calls the quiz tool</span></div>
+        </div>
+        <p class="diagram-note"><strong>turn ends here</strong><span class="sep"> &middot; </span><span class="why">the live app waits for the student, so turn 2 never comes</span></p>
+        <p class="diagram-label">After (Model 2): one turn holds both</p>
+        <div class="turns">
+          <div class="node"><strong>Student</strong><span>asks to be quizzed</span></div>
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="node node-trained"><strong>Phil, one turn</strong><span>says a question is coming and calls the quiz tool</span></div>
+        </div>
+        <figcaption class="figure-caption"><strong>Figure 5.</strong> Joining his words and his tool call let Phil show, not just tell.</figcaption>
+      </figure>
+
+      <p>Joining the two into one turn fixed it. Model 2 learned from nearly all of the same lines, and it started showing slides. Held-out loss barely moved, from 1.009 to 1.003, but Phil had gone from only talking to talking and showing. That is one of the most useful things this project found: a score can say how much a model sounds like a tutor, but only watching it teach can say whether it acts like one.</p>
+
+      <h3>Learning to draw</h3>
+      <p>Drawing was the last skill to come, because it was rare in real sessions. So additional conversations were used to show Phil what good drawings, diagrams, and full explanations look like, and the best examples were repeated. That gave him about five times as many drawing and diagram examples to learn from. After that, Model 4 drew diagrams when he was asked to.</p>
+
+      <h2>What This Shows</h2>
+      <p>So far, the answer to the research question is yes. In hands-on testing, the trained model learned to sound like Phil, use his tools, and go deep when a student asks for it.</p>
+
+      <p>Two things made the difference. First, the standard came before the model. Deciding what a great reply looks like, and holding every reply to it, gave the model something worth learning. Second, every problem pointed back to the data. Nothing about the base model or the settings changed between Model 1 and Model 4. The data got better, and Phil got better with it.</p>
+
+      <p>This matters beyond AquaEdge. A small team does not need to build a giant model to make a good tutor. It needs a clear idea of what good teaching looks like, and a way to hold every reply to it.</p>
+
+      <p>These results come from hands-on testing, and some of the prompts used were also in Phil’s practice conversations. The blind comparison tested the graded replies Phil learned from, not the finished model.</p>
+
+      <h2 id="references">References</h2>
+      <div class="refs">
+        <p>[1] Green, R. <a href="../understanding-understanding/">Modeling Understanding: Predicting Student Answer Correctness</a>. Independent research, 2026.</p>
+      </div>
+    </article>
+
+    <details class="reflection">
+      <summary>Reflection: Why</summary>
+      <div class="reflection-body">
+        <p>I did not start this project to train a model. I started it because I want Phil to actually teach, and because I care about what happens on the other side of the screen. I once watched a younger student hold an <a href="../../essays/the-owl-card/">owl card</a> up to Phil when a picture of an owl appeared. There is no number in a training log for that moment, but it is the whole point.</p>
+
+        <p>Getting there took four tries. The first model sounded just like Phil and could not show a student a single thing. The second could show slides. The third could quiz. The fourth could draw. In <a href="../../essays/15-more-minutes/">an essay</a>, I used surfing to explain how once you get good at one thing, you become a beginner again at the next one. That is exactly how this went - every time Phil got past something, there was a harder thing waiting behind it.</p>
+
+        <p>What got him there was not a bigger model. It was going back to the sessions, asking what a great tutor would have said, and holding every reply to that.</p>
+
+        <p>The question I would ask about any teacher is simple: when the student needed something, did they do it? Phil is closer to yes than he has ever been. The mission is still the same: to make everyone love learning. This is a big step toward it.</p>
+      </div>
+    </details>
+
+    <p class="paper-footer">Training an open language model on graded AquaEdge sessions &middot; Research write-up with reflection.</p>
+  </main>
+</body>
+</html>
