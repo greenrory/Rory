@@ -75,12 +75,12 @@
 
       <p>Each training example was one conversation with Phil’s real instructions and all of his tools. Two students were set aside completely, so there were always conversations the model had never seen.</p>
 
-      <p>The set-aside conversations also gave 231 test moments, each one stopping right before Phil responds. At each moment, a judge saw two possible replies in random order, without names, and picked the better one by the rubric.</p>
+      <p>The set-aside conversations also gave a set of test moments, each one stopping right before Phil responds. At each moment, a judge saw two possible replies in random order, without names, and picked the better one by the rubric.</p>
 
       <h2>Results</h2>
 
       <h3>The new standard won</h3>
-      <p>Before teaching a model from the graded replies, it was worth checking that they were actually better. In this comparison, they were. The judge preferred them 58% of the time and preferred the earlier version of Phil 22% of the time, with 20% ties. On the replies that had been rewritten, the margin was 96 to 21.</p>
+      <p>Before teaching a model from the graded replies, it was worth checking that they were actually better. In this comparison, they were. The judge preferred them 58% of the time and preferred the earlier version of Phil 22% of the time, with 20% ties. On the replies that had been rewritten, the margin was 77% to 17%.</p>
 
       <figure class="figure">
         <div class="legend" aria-hidden="true">
@@ -90,19 +90,19 @@
         </div>
         <ul class="stacks">
           <li>
-            <span class="stack-label">Rewritten replies <span>125 moments</span></span>
-            <span class="stack" role="img" aria-label="Graded reply preferred 96 times, 8 ties, earlier Phil preferred 21 times"><span class="seg seg-graded" style="flex-grow: 96">96</span><span class="seg seg-tie seg-narrow" style="flex-grow: 8">8</span><span class="seg seg-earlier" style="flex-grow: 21">21</span></span>
+            <span class="stack-label">Rewritten replies</span>
+            <span class="stack" role="img" aria-label="Graded reply preferred 77%, ties 6%, earlier Phil preferred 17%"><span class="seg seg-graded" style="flex-grow: 77">77%</span><span class="seg seg-tie seg-narrow" style="flex-grow: 6">6%</span><span class="seg seg-earlier" style="flex-grow: 17">17%</span></span>
           </li>
           <li>
-            <span class="stack-label">Replies kept as is <span>75 moments</span></span>
-            <span class="stack" role="img" aria-label="Graded reply preferred 27 times, 27 ties, earlier Phil preferred 21 times"><span class="seg seg-graded" style="flex-grow: 27">27</span><span class="seg seg-tie" style="flex-grow: 27">27</span><span class="seg seg-earlier" style="flex-grow: 21">21</span></span>
+            <span class="stack-label">Replies kept as is</span>
+            <span class="stack" role="img" aria-label="Graded reply preferred 36%, ties 36%, earlier Phil preferred 28%"><span class="seg seg-graded" style="flex-grow: 36">36%</span><span class="seg seg-tie" style="flex-grow: 36">36%</span><span class="seg seg-earlier" style="flex-grow: 28">28%</span></span>
           </li>
           <li>
-            <span class="stack-label">Tool calls <span>31 moments</span></span>
-            <span class="stack" role="img" aria-label="Graded reply preferred 10 times, 12 ties, earlier Phil preferred 9 times"><span class="seg seg-graded" style="flex-grow: 10">10</span><span class="seg seg-tie" style="flex-grow: 12">12</span><span class="seg seg-earlier" style="flex-grow: 9">9</span></span>
+            <span class="stack-label">Tool calls</span>
+            <span class="stack" role="img" aria-label="Graded reply preferred 32%, ties 39%, earlier Phil preferred 29%"><span class="seg seg-graded" style="flex-grow: 32">32%</span><span class="seg seg-tie" style="flex-grow: 39">39%</span><span class="seg seg-earlier" style="flex-grow: 29">29%</span></span>
           </li>
         </ul>
-        <figcaption class="figure-caption"><strong>Figure 2.</strong> The rewritten replies won 96 to 21. Blind comparison on held-out moments, share of verdicts (counts shown).</figcaption>
+        <figcaption class="figure-caption"><strong>Figure 2.</strong> The rewritten replies won 77% to 17%. Blind comparison on held-out moments, share of verdicts.</figcaption>
       </figure>
 
       <p>AquaEdge personnel ran the comparison, and the judge was the same AI model that wrote the rewrites.</p>
