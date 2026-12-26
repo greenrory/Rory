@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Teaching Phil: Training the Proprietary AI Tutor — Rory Green</title>
-  <meta name="description" content="Phil is the voice tutor on AquaEdge. We took over a year of tutoring sessions, graded thousands of Phil’s replies, rewrote the ones that could be better, and trained our own model to teach that way.">
+  <meta name="description" content="Phil is the voice tutor on AquaEdge. We took real tutoring sessions, graded thousands of Phil’s replies, rewrote the ones that could be better, and trained our own model to teach that way.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://rorygreen.co/research/teaching-phil">
   <meta property="og:title" content="Teaching Phil: Training the Proprietary AI Tutor">
-  <meta property="og:description" content="Phil is the voice tutor on AquaEdge. We took over a year of tutoring sessions, graded thousands of Phil’s replies, rewrote the ones that could be better, and trained our own model to teach that way.">
+  <meta property="og:description" content="Phil is the voice tutor on AquaEdge. We took real tutoring sessions, graded thousands of Phil’s replies, rewrote the ones that could be better, and trained our own model to teach that way.">
   <link rel="stylesheet" href="../../site-base.css">
   <link rel="stylesheet" href="../../article.css">
   <link rel="stylesheet" href="../research.css">
@@ -25,7 +25,7 @@
 
     <article class="paper-body">
       <h2>Abstract</h2>
-      <p>A barrier in building an AI tutor is that good teaching is hard to teach. This project took on that problem with Phil, the voice tutor on AquaEdge. Using over a year of tutoring sessions collected on the platform, as described in AquaEdge’s <a href="https://www.aquaedge.co/privacy" target="_blank" rel="noopener">privacy policy</a>, thousands of Phil’s replies were graded against a written rubric. Weaker replies were rewritten to a higher standard, and 95% of the rewrites passed a fresh grading. In a blind comparison on held-out moments, the graded and rewritten replies were preferred 58% of the time, against 22% for the earlier version of Phil, with the rest ties. Replies held to that standard were then used to train an open language model to act as Phil.</p>
+      <p>A barrier in building an AI tutor is that good teaching is hard to teach. This project took on that problem with Phil, the voice tutor on AquaEdge. Using real tutoring sessions from the platform, thousands of Phil’s replies were graded against a written rubric. Weaker replies were rewritten to a higher standard, and 95% of the rewrites passed a fresh grading. In a blind comparison on held-out moments, the graded and rewritten replies were preferred 58% of the time, against 22% for the earlier version of Phil, with the rest ties. Replies held to that standard were then used to train an open language model to act as Phil.</p>
 
       <p>It took four models, and each one got past something the last one could not do. Held-out loss, a measure of error on conversations the model never saw, fell by about 35%. In hands-on testing, Phil went from never using his on-screen tools to showing quizzes, pictures, slides, and diagrams.</p>
 
@@ -34,7 +34,7 @@
 
       <p>“Good teaching” is unclear as a term, and it cannot be measured directly. An <a href="../understanding-understanding/">earlier paper</a> in this series faced the same problem with “understanding” and shrank it to a smaller question.<sup><a href="#references">1</a></sup> This project does the same. The question was reframed to “Given this conversation, what would a great tutor do next?” from “What makes a great tutor?” The first one can be graded, one reply at a time.</p>
 
-      <p>So the research question is this: <strong>can over a year of tutoring sessions, graded and rewritten to a higher standard, train a model to be Phil?</strong> The training method used here is a known one. What makes Phil different is everything around it: the sessions he learned from, the standard they were held to, and the work of getting past each problem along the way.</p>
+      <p>So the research question is this: <strong>can real tutoring sessions, graded and rewritten to a higher standard, train a model to be Phil?</strong> The training method used here is a known one. What makes Phil different is everything around it: the sessions he learned from, the standard they were held to, and the work of getting past each problem along the way.</p>
 
       <h2>Phil</h2>
       <p>Phil is a tutor that students talk to out loud. He explains, asks questions, and puts things on the student’s screen. The new version of Phil is built from three parts. The one in the middle - the language model that decides what to say and show - is the part this project trained.</p>
@@ -58,8 +58,8 @@
 
       <h2>Raising the Standard</h2>
 
-      <h3>Over a year of tutoring</h3>
-      <p>The data came from over a year of tutoring sessions on AquaEdge, which gave thousands of Phil’s replies to learn from. Only text was used, never audio.</p>
+      <h3>Real tutoring sessions</h3>
+      <p>The data came from real tutoring sessions on AquaEdge, which gave thousands of Phil’s replies to learn from. Only text was used, never audio.</p>
 
       <p>Names, emails, phone numbers, addresses, and links were replaced before any training. Names were swapped for consistent fake ones so the conversations still read naturally, and the last automated scan found no flagged names remaining.</p>
 
@@ -101,7 +101,7 @@
         <figcaption class="figure-caption"><strong>Figure 2.</strong> Rewriting lifted the five weakest parts of the rubric. Share of rewritten replies with no points taken off, before and after.</figcaption>
       </figure>
 
-      <p>The biggest jump was in sounding like Phil: warm, specific, and a little fun, instead of like a generic assistant. The grading and rewriting were run by authorized AquaEdge personnel and a fleet of compliant AI agents working from AquaEdge’s rubric. Each rewrite was graded by an agent that had not written it.</p>
+      <p>The biggest jump was in sounding like Phil: warm, specific, and a little fun, instead of like a generic assistant. The grading and rewriting were run by authorized AquaEdge personnel and AI tools working from AquaEdge’s rubric. Each rewrite was graded by an agent that had not written it.</p>
 
       <h2>Training</h2>
       <p>A language model runs on weights, which are numbers that decide what it says next. Training Phil meant starting from an open model and adjusting weights until its replies sounded like the graded ones. Each time the model guessed Phil’s next words wrong, the weights moved a little closer to the right answer. After thousands of replies, those small changes added up to Phil. All four models started from the same place and used the same settings, so the data was the only thing that changed.</p>
@@ -265,7 +265,7 @@
     <details class="reflection">
       <summary>Reflection: Why</summary>
       <div class="reflection-body">
-        <p>I did not start this project to train a model. I started it because I want Phil to actually teach, and because I care about what happens on the other side of the screen. I once watched a younger student hold an <a href="../../essays/the-owl-card/">owl card</a> up to Phil when a picture of an owl appeared. There is no number in a training log for that moment, but it is the whole point.</p>
+        <p>I did not start this project to train a model. I started it because I want Phil to actually teach, and because I care about what happens on the other side of the screen. I once watched a student hold an <a href="../../essays/the-owl-card/">owl card</a> up to Phil when a picture of an owl appeared. There is no number in a training log for that moment, but it is the whole point.</p>
 
         <p>Getting there took four tries. The first model sounded just like Phil and could not show a student a single thing. The second could show slides. The third could quiz. The fourth could draw. In <a href="../../essays/15-more-minutes/">an essay</a>, I used surfing to explain how once you get good at one thing, you become a beginner again at the next one. That is exactly how this went - every time Phil got past something, there was a harder thing waiting behind it.</p>
 
